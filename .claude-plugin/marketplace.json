@@ -1,0 +1,15 @@
+{
+  "name": "qtgateway-marketplace",
+  "description": "QtGateway 工业网关官方插件市场",
+  "owner": {
+    "name": "pan11123"
+  },
+  "plugins": [
+    {
+      "name": "qtgateway",
+      "description": "QtGateway 工业网关点表配置编排与标准 MCP 网关直连插件",
+      "version": "0.1.0",
+      "source": "./"
+    }
+  ]
+}

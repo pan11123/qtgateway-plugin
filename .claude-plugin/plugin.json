@@ -1,0 +1,11 @@
+{
+  "name": "qtgateway",
+  "version": "0.1.0",
+  "description": "QtGateway 工业网关点表配置编排与标准 MCP 网关直连插件",
+  "author": {
+    "name": "pan11123"
+  },
+  "license": "MIT",
+  "skills": "./skills",
+  "mcpServers": "./.mcp.json"
+}

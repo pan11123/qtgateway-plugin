@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "qtgateway": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/bundle/cli.mjs"]
+    }
+  }
+}

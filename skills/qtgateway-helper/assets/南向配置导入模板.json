@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "name": "示例节点-Modbus TCP",
+      "isEnabled": true,
+      "timeoutMilliseconds": 5000,
+      "retryCount": 3,
+      "retryDelayMilliseconds": 1000,
+      "pluginId": "modbusTcp",
+      "pluginConfiguration": {
+        "连接方式": null,
+        "地址基准": null,
+        "主机地址": null,
+        "TCP端口": null,
+        "监听地址": null,
+        "监听端口": null,
+        "指令间隔毫秒": null,
+        "连接超时毫秒": null,
+        "四字节字节序": null,
+        "八字节字节序": null,
+        "备用主机地址": null,
+        "备用TCP端口": null
+      },
+      "devices": [
+        {
+          "name": "示例设备",
+          "collectionIntervalMilliseconds": 5000,
+          "isEnabled": true,
+          "description": null,
+          "points": [
+            {
+              "name": "示例点位",
+              "isEnabled": true,
+              "readEnabled": true,
+              "writeEnabled": false,
+              "dataType": "Int16",
+              "configuration": {
+                "从站地址": null,
+                "寄存器区域": null,
+                "地址": null,
+                "位索引": null,
+                "寄存器长度": null,
+                "符号编码": null,
+                "字节序": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "示例节点-Modbus RTU",
+      "isEnabled": true,
+      "timeoutMilliseconds": 5000,
+      "retryCount": 3,
+      "retryDelayMilliseconds": 1000,
+      "pluginId": "modbusRtu",
+      "pluginConfiguration": {
+        "连接方式": null,
+        "地址基准": null,
+        "主机地址": null,
+        "TCP端口": null,
+        "串口名称": null,
+        "波特率": null,
+        "数据位": null,
+        "停止位": null,
+        "校验方式": null,
+        "指令间隔毫秒": null,
+        "连接超时毫秒": null,
+        "四字节字节序": null,
+        "八字节字节序": null,
+        "备用主机地址": null,
+        "备用TCP端口": null
+      },
+      "devices": [
+        {
+          "name": "示例设备",
+          "collectionIntervalMilliseconds": 5000,
+          "isEnabled": true,
+          "description": null,
+          "points": [
+            {
+              "name": "示例点位",
+              "isEnabled": true,
+              "readEnabled": true,
+              "writeEnabled": false,
+              "dataType": "Int16",
+              "configuration": {
+                "从站地址": null,
+                "寄存器区域": null,
+                "地址": null,
+                "位索引": null,
+                "寄存器长度": null,
+                "符号编码": null,
+                "字节序": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "示例节点-Modbus-Zhengtai",
+      "isEnabled": true,
+      "timeoutMilliseconds": 5000,
+      "retryCount": 3,
+      "retryDelayMilliseconds": 1000,
+      "pluginId": "Modbus-Zhengtai",
+      "pluginConfiguration": {
+        "网关地址": null,
+        "TCP端口": null,
+        "数据模式": null,
+        "指令间隔毫秒": null,
+        "连接超时毫秒": null
+      },
+      "devices": [
+        {
+          "name": "示例设备",
+          "collectionIntervalMilliseconds": 5000,
+          "isEnabled": true,
+          "description": null,
+          "configuration": {
+            "从站地址": null,
+            "主机号 AA": null,
+            "内机号 BB": null
+          },
+          "points": [
+            {
+              "name": "示例点位",
+              "isEnabled": true,
+              "readEnabled": true,
+              "writeEnabled": false,
+              "dataType": "Int16",
+              "configuration": {
+                "字段": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "示例节点-BACnet/IP",
+      "isEnabled": true,
+      "timeoutMilliseconds": 5000,
+      "retryCount": 3,
+      "retryDelayMilliseconds": 1000,
+      "pluginId": "bacnetIp",
+      "pluginConfiguration": {
+        "本机网卡地址": null,
+        "本机UDP端口": null
+      },
+      "devices": [
+        {
+          "name": "示例设备",
+          "collectionIntervalMilliseconds": 5000,
+          "isEnabled": true,
+          "description": null,
+          "configuration": {
+            "设备实例号": null,
+            "固定地址": null
+          },
+          "points": [
+            {
+              "name": "示例点位",
+              "isEnabled": true,
+              "readEnabled": true,
+              "writeEnabled": false,
+              "dataType": "Int16",
+              "configuration": {
+                "对象类型": null,
+                "对象实例号": null,
+                "写入优先级": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "示例节点-MQTT Client",
+      "isEnabled": true,
+      "timeoutMilliseconds": 5000,
+      "retryCount": 3,
+      "retryDelayMilliseconds": 1000,
+      "pluginId": "mqttClient",
+      "pluginConfiguration": {
+        "Broker地址": null,
+        "端口": null,
+        "客户端标识": null,
+        "用户名": null,
+        "密码": null,
+        "协议版本": null,
+        "Keep Alive秒数": null,
+        "连接超时秒数": null,
+        "自动重连": null,
+        "安全模式": null,
+        "重连间隔秒数": null,
+        "订阅QoS": null,
+        "上行解码脚本": null,
+        "下行编码脚本": null,
+        "控制确认方式": null,
+        "确认脚本": null
+      },
+      "devices": [
+        {
+          "name": "示例设备",
+          "collectionIntervalMilliseconds": 5000,
+          "isEnabled": true,
+          "description": null,
+          "configuration": {
+            "订阅主题": null,
+            "数据过期秒数": null,
+            "自定义参数": null
+          },
+          "points": [
+            {
+              "name": "示例点位",
+              "isEnabled": true,
+              "readEnabled": true,
+              "writeEnabled": false,
+              "dataType": "Int16",
+              "configuration": {
+                "JSON字段路径": null
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

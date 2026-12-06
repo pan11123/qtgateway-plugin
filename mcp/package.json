@@ -1,0 +1,48 @@
+{
+  "name": "qtgateway-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "QtGateway 独立 MCP 服务（支持 stdio 与 Streamable HTTP）与网关 HTTP 客户端",
+  "bin": {
+    "qtgateway-mcp": "./bundle/cli.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./gateway-client": {
+      "types": "./dist/gateway-client.d.ts",
+      "default": "./dist/gateway-client.js"
+    },
+    "./shanghai-time": {
+      "types": "./dist/shanghai-time.d.ts",
+      "default": "./dist/shanghai-time.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "bundle",
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && pnpm run bundle",
+    "bundle": "node scripts/bundle.mjs",
+    "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "start": "node bundle/cli.mjs",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  }
+}
