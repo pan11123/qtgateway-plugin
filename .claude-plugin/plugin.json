@@ -1,11 +1,37 @@
 {
   "name": "qtgateway",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "QtGateway 工业网关点表配置编排与标准 MCP 网关直连插件",
   "author": {
     "name": "pan11123"
   },
   "license": "MIT",
   "skills": "./skills",
-  "mcpServers": "./.mcp.json"
+  "mcpServers": "./.mcp.json",
+  "userConfig": {
+    "gateway_url": {
+      "type": "string",
+      "title": "网关地址",
+      "description": "可选：单台 QtGateway 访问地址（如 https://192.168.1.10:31110）；多网关用户请改用 qtgateway-mcp setup",
+      "sensitive": false
+    },
+    "gateway_username": {
+      "type": "string",
+      "title": "网关用户名",
+      "description": "可选：QtGateway 登录用户名（如 center）",
+      "sensitive": false
+    },
+    "gateway_password": {
+      "type": "string",
+      "title": "网关密码",
+      "description": "可选：QtGateway 登录密码（仅存入系统密钥链，不进对话上下文）",
+      "sensitive": true
+    },
+    "gateway_scope": {
+      "type": "string",
+      "title": "默认权限档位",
+      "description": "可选：readOnly | configure | full（默认 full）",
+      "sensitive": false
+    }
+  }
 }

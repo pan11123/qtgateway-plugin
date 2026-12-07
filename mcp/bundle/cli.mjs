@@ -41076,6 +41076,33 @@ var TargetConfigSchema = external_exports.object({
   password: external_exports.string().min(1)
 });
 var TargetsArraySchema = external_exports.array(TargetConfigSchema).min(1);
+function resolveSingleTargetFromFields(fields) {
+  const url2 = fields.url?.trim();
+  const username = fields.username?.trim();
+  const password = fields.password;
+  if (!url2 && !username && !password) {
+    return null;
+  }
+  const missing = [];
+  if (!url2) missing.push(fields.missingNames.url);
+  if (!username) missing.push(fields.missingNames.username);
+  if (!password) missing.push(fields.missingNames.password);
+  if (missing.length > 0) {
+    throw new Error(`${fields.label}\u4E0D\u5B8C\u6574\uFF0C\u7F3A\u5C11\uFF1A${missing.join("\u3001")}`);
+  }
+  const name = fields.name?.trim() || "default";
+  const parsed = TargetConfigSchema.safeParse({
+    id: "default",
+    name,
+    url: url2,
+    username,
+    password
+  });
+  if (!parsed.success) {
+    throw new Error(`${fields.label}\u65E0\u6548\uFF1A${parsed.error.issues[0]?.message ?? "\u683C\u5F0F\u9519\u8BEF"}`);
+  }
+  return parsed.data;
+}
 function loadStandaloneGatewayTargets(env = process.env, configFile, options = {}) {
   const rawTargets = env.QTGATEWAY_TARGETS?.trim();
   if (rawTargets) {
@@ -41094,30 +41121,35 @@ function loadStandaloneGatewayTargets(env = process.env, configFile, options = {
     }
     return parsed.data;
   }
-  const url2 = env.QTGATEWAY_URL?.trim();
-  const username = env.QTGATEWAY_USERNAME?.trim();
-  const password = env.QTGATEWAY_PASSWORD;
-  const hasAnySingleEnv = Boolean(url2 || username || password);
-  if (hasAnySingleEnv) {
-    const missing = [];
-    if (!url2) missing.push("QTGATEWAY_URL");
-    if (!username) missing.push("QTGATEWAY_USERNAME");
-    if (!password) missing.push("QTGATEWAY_PASSWORD");
-    if (missing.length > 0) {
-      throw new Error(`\u5355\u7F51\u5173\u73AF\u5883\u53D8\u91CF\u4E0D\u5B8C\u6574\uFF0C\u7F3A\u5C11\uFF1A${missing.join("\u3001")}`);
+  const singleFromEnv = resolveSingleTargetFromFields({
+    label: "\u5355\u7F51\u5173\u73AF\u5883\u53D8\u91CF",
+    url: env.QTGATEWAY_URL,
+    username: env.QTGATEWAY_USERNAME,
+    password: env.QTGATEWAY_PASSWORD,
+    name: env.QTGATEWAY_NAME,
+    missingNames: {
+      url: "QTGATEWAY_URL",
+      username: "QTGATEWAY_USERNAME",
+      password: "QTGATEWAY_PASSWORD"
     }
-    const name = env.QTGATEWAY_NAME?.trim() || "default";
-    const parsed = TargetConfigSchema.safeParse({
-      id: "default",
-      name,
-      url: url2,
-      username,
-      password
-    });
-    if (!parsed.success) {
-      throw new Error(`\u5355\u7F51\u5173\u73AF\u5883\u53D8\u91CF\u914D\u7F6E\u65E0\u6548\uFF1A${parsed.error.issues[0]?.message ?? "\u683C\u5F0F\u9519\u8BEF"}`);
+  });
+  if (singleFromEnv) {
+    return [singleFromEnv];
+  }
+  const singleFromPluginOption = resolveSingleTargetFromFields({
+    label: "Claude Code \u63D2\u4EF6\u914D\u7F6E\uFF08userConfig\uFF09",
+    url: env.CLAUDE_PLUGIN_OPTION_GATEWAY_URL,
+    username: env.CLAUDE_PLUGIN_OPTION_GATEWAY_USERNAME,
+    password: env.CLAUDE_PLUGIN_OPTION_GATEWAY_PASSWORD,
+    name: env.CLAUDE_PLUGIN_OPTION_GATEWAY_NAME,
+    missingNames: {
+      url: "gateway_url",
+      username: "gateway_username",
+      password: "gateway_password"
     }
-    return [parsed.data];
+  });
+  if (singleFromPluginOption) {
+    return [singleFromPluginOption];
   }
   if (configFile?.targets && configFile.targets.length > 0) {
     const parsed = TargetsArraySchema.safeParse(configFile.targets);
@@ -41127,7 +41159,7 @@ function loadStandaloneGatewayTargets(env = process.env, configFile, options = {
     return parsed.data;
   }
   throw new Error(
-    "\u7F3A\u5C11\u7F51\u5173\u8FDE\u63A5\u914D\u7F6E\uFF1A\u8BF7\u8FD0\u884C qtgateway-mcp setup \u8FDB\u884C\u4EA4\u4E92\u5F0F\u914D\u7F6E\uFF0C\u6216\u8BBE\u7F6E QTGATEWAY_URL/QTGATEWAY_USERNAME/QTGATEWAY_PASSWORD \u6216 QTGATEWAY_TARGETS"
+    "\u7F3A\u5C11\u7F51\u5173\u8FDE\u63A5\u914D\u7F6E\uFF1A\u8BF7\u8FD0\u884C qtgateway-mcp setup\uFF08\u6216 Claude Code \u5185\u6267\u884C /plugin configure\uFF09\u5B8C\u6210\u914D\u7F6E\uFF0C\u6216\u8BBE\u7F6E QTGATEWAY_URL/QTGATEWAY_USERNAME/QTGATEWAY_PASSWORD"
   );
 }
 function createStandaloneTargetResolver(targets, clientOptions = {}) {
@@ -41799,6 +41831,8 @@ async function runStatusCommand(options = {}) {
     targetSource = "\u73AF\u5883\u53D8\u91CF QTGATEWAY_TARGETS";
   } else if (env.QTGATEWAY_URL?.trim() || env.QTGATEWAY_USERNAME?.trim() || env.QTGATEWAY_PASSWORD) {
     targetSource = "\u5355\u7F51\u5173\u73AF\u5883\u53D8\u91CF QTGATEWAY_URL/USERNAME/PASSWORD";
+  } else if (env.CLAUDE_PLUGIN_OPTION_GATEWAY_URL?.trim() || env.CLAUDE_PLUGIN_OPTION_GATEWAY_USERNAME?.trim() || env.CLAUDE_PLUGIN_OPTION_GATEWAY_PASSWORD) {
+    targetSource = "Claude Code \u63D2\u4EF6\u914D\u7F6E (userConfig)";
   } else if (configFile?.targets.length) {
     targetSource = "\u672C\u5730\u914D\u7F6E\u6587\u4EF6";
   }
@@ -41812,9 +41846,9 @@ async function runStatusCommand(options = {}) {
   } catch (error62) {
     print(`  \uFF08\u672A\u5C31\u7EEA\uFF1A${error62 instanceof Error ? error62.message : String(error62)}\uFF09`);
   }
-  const effectiveScopeRaw = env.QTGATEWAY_SCOPE?.trim() || configFile?.scope || "full";
+  const effectiveScopeRaw = env.QTGATEWAY_SCOPE?.trim() || env.CLAUDE_PLUGIN_OPTION_GATEWAY_SCOPE?.trim() || configFile?.scope || "full";
   const scopeParsed = McpScopeSchema.safeParse(effectiveScopeRaw);
-  const scopeSource = env.QTGATEWAY_SCOPE?.trim() ? "\u73AF\u5883\u53D8\u91CF QTGATEWAY_SCOPE" : configFile?.scope ? "\u672C\u5730\u914D\u7F6E\u6587\u4EF6" : "\u9ED8\u8BA4\u503C";
+  const scopeSource = env.QTGATEWAY_SCOPE?.trim() ? "\u73AF\u5883\u53D8\u91CF QTGATEWAY_SCOPE" : env.CLAUDE_PLUGIN_OPTION_GATEWAY_SCOPE?.trim() ? "Claude Code \u63D2\u4EF6\u914D\u7F6E (userConfig)" : configFile?.scope ? "\u672C\u5730\u914D\u7F6E\u6587\u4EF6" : "\u9ED8\u8BA4\u503C";
   print("");
   print(
     `stdio \u6743\u9650\u6863\u4F4D\uFF1A${scopeParsed.success ? scopeParsed.data : `${effectiveScopeRaw}\uFF08\u65E0\u6548\u503C\uFF09`}\uFF08\u6765\u6E90\uFF1A${scopeSource}\uFF09`
@@ -42016,7 +42050,9 @@ async function main() {
     process.once("SIGTERM", shutdown2);
     return;
   }
-  const scope = McpScopeSchema.parse(process.env.QTGATEWAY_SCOPE?.trim() || configFile?.scope || "full");
+  const scope = McpScopeSchema.parse(
+    process.env.QTGATEWAY_SCOPE?.trim() || process.env.CLAUDE_PLUGIN_OPTION_GATEWAY_SCOPE?.trim() || configFile?.scope || "full"
+  );
   const server = createGatewayMcpServer({ resolver, scope });
   const transport = new StdioServerTransport();
   await server.connect(transport);

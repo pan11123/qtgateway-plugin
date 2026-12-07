@@ -500,6 +500,12 @@ export async function runStatusCommand(options: RunStatusCommandOptions = {}): P
     targetSource = '环境变量 QTGATEWAY_TARGETS';
   } else if (env.QTGATEWAY_URL?.trim() || env.QTGATEWAY_USERNAME?.trim() || env.QTGATEWAY_PASSWORD) {
     targetSource = '单网关环境变量 QTGATEWAY_URL/USERNAME/PASSWORD';
+  } else if (
+    env.CLAUDE_PLUGIN_OPTION_GATEWAY_URL?.trim() ||
+    env.CLAUDE_PLUGIN_OPTION_GATEWAY_USERNAME?.trim() ||
+    env.CLAUDE_PLUGIN_OPTION_GATEWAY_PASSWORD
+  ) {
+    targetSource = 'Claude Code 插件配置 (userConfig)';
   } else if (configFile?.targets.length) {
     targetSource = '本地配置文件';
   }
@@ -515,13 +521,19 @@ export async function runStatusCommand(options: RunStatusCommandOptions = {}): P
     print(`  （未就绪：${error instanceof Error ? error.message : String(error)}）`);
   }
 
-  const effectiveScopeRaw = env.QTGATEWAY_SCOPE?.trim() || configFile?.scope || 'full';
+  const effectiveScopeRaw =
+    env.QTGATEWAY_SCOPE?.trim() ||
+    env.CLAUDE_PLUGIN_OPTION_GATEWAY_SCOPE?.trim() ||
+    configFile?.scope ||
+    'full';
   const scopeParsed = McpScopeSchema.safeParse(effectiveScopeRaw);
   const scopeSource = env.QTGATEWAY_SCOPE?.trim()
     ? '环境变量 QTGATEWAY_SCOPE'
-    : configFile?.scope
-      ? '本地配置文件'
-      : '默认值';
+    : env.CLAUDE_PLUGIN_OPTION_GATEWAY_SCOPE?.trim()
+      ? 'Claude Code 插件配置 (userConfig)'
+      : configFile?.scope
+        ? '本地配置文件'
+        : '默认值';
   print('');
   print(
     `stdio 权限档位：${scopeParsed.success ? scopeParsed.data : `${effectiveScopeRaw}（无效值）`}（来源：${scopeSource}）`,

@@ -1,0 +1,17 @@
+{
+  "name": "qtgateway-plugin",
+  "version": "0.1.1",
+  "description": "QtGateway Claude Code 插件与跨客户端独立 MCP 服务（支持一键安装、交互式多网关配置与 Streamable HTTP）",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "qtgateway-mcp": "./mcp/bundle/cli.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pan11123/qtgateway-plugin.git"
+  }
+}

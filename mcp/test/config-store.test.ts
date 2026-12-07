@@ -199,6 +199,44 @@ describe('环境变量与配置文件优先级合并', () => {
       loadStandaloneGatewayTargets({ QTGATEWAY_URL: 'https://only-url.example.com' }, sampleConfig),
     ).toThrow(/QTGATEWAY_USERNAME.*QTGATEWAY_PASSWORD/);
 
+    // Claude Code userConfig 注入的 CLAUDE_PLUGIN_OPTION_* 优先级高于配置文件，低于显式 QTGATEWAY_*
+    expect(
+      loadStandaloneGatewayTargets(
+        {
+          CLAUDE_PLUGIN_OPTION_GATEWAY_URL: 'https://plugin-opt.example.com',
+          CLAUDE_PLUGIN_OPTION_GATEWAY_USERNAME: 'opt-user',
+          CLAUDE_PLUGIN_OPTION_GATEWAY_PASSWORD: 'opt-password',
+        },
+        sampleConfig,
+      ),
+    ).toEqual([
+      {
+        id: 'default',
+        name: 'default',
+        url: 'https://plugin-opt.example.com',
+        username: 'opt-user',
+        password: 'opt-password',
+      },
+    ]);
+
+    expect(
+      loadStandaloneGatewayTargets(
+        {
+          QTGATEWAY_URL: 'https://explicit.example.com',
+          QTGATEWAY_USERNAME: 'explicit-user',
+          QTGATEWAY_PASSWORD: 'explicit-password',
+          CLAUDE_PLUGIN_OPTION_GATEWAY_URL: 'https://plugin-opt.example.com',
+          CLAUDE_PLUGIN_OPTION_GATEWAY_USERNAME: 'opt-user',
+          CLAUDE_PLUGIN_OPTION_GATEWAY_PASSWORD: 'opt-password',
+        },
+        sampleConfig,
+      )[0]?.url,
+    ).toBe('https://explicit.example.com');
+
+    expect(() =>
+      loadStandaloneGatewayTargets({ CLAUDE_PLUGIN_OPTION_GATEWAY_URL: 'https://only.example.com' }, sampleConfig),
+    ).toThrow(/gateway_username.*gateway_password/);
+
     expect(loadStandaloneGatewayTargets({ QTGATEWAY_TARGETS: '[]' }, null, { allowEmpty: true })).toEqual([]);
 
     expect(() => loadStandaloneGatewayTargets({}, null)).toThrow(/qtgateway-mcp setup/);

@@ -22,13 +22,53 @@ export const TargetConfigSchema = z.object({
 
 const TargetsArraySchema = z.array(TargetConfigSchema).min(1);
 
+interface SingleEnvFields {
+  label: string;
+  url: string | undefined;
+  username: string | undefined;
+  password: string | undefined;
+  name: string | undefined;
+  missingNames: { url: string; username: string; password: string };
+}
+
+function resolveSingleTargetFromFields(fields: SingleEnvFields): StandaloneGatewayTargetConfig | null {
+  const url = fields.url?.trim();
+  const username = fields.username?.trim();
+  const password = fields.password;
+  if (!url && !username && !password) {
+    return null;
+  }
+
+  const missing: string[] = [];
+  if (!url) missing.push(fields.missingNames.url);
+  if (!username) missing.push(fields.missingNames.username);
+  if (!password) missing.push(fields.missingNames.password);
+  if (missing.length > 0) {
+    throw new Error(`${fields.label}不完整，缺少：${missing.join('、')}`);
+  }
+
+  const name = fields.name?.trim() || 'default';
+  const parsed = TargetConfigSchema.safeParse({
+    id: 'default',
+    name,
+    url,
+    username,
+    password,
+  });
+  if (!parsed.success) {
+    throw new Error(`${fields.label}无效：${parsed.error.issues[0]?.message ?? '格式错误'}`);
+  }
+  return parsed.data;
+}
+
 /**
  * 从环境变量或配置文件解析独立运行模式的目标网关清单。
  *
  * 优先级（从高到低）：
  * 1. 多网关环境变量：`QTGATEWAY_TARGETS`（JSON 数组 `[{ id, name, url, username, password }]`）
  * 2. 单网关环境变量：`QTGATEWAY_URL`、`QTGATEWAY_USERNAME`、`QTGATEWAY_PASSWORD`（可选 `QTGATEWAY_NAME`）
- * 3. 本地配置文件：`configFile.targets`
+ * 3. Claude Code 插件 `userConfig`：`CLAUDE_PLUGIN_OPTION_GATEWAY_URL/USERNAME/PASSWORD`
+ * 4. 本地配置文件：`configFile.targets`
  *
  * @param env 环境变量映射，默认取 `process.env`
  * @param configFile 可选的已加载配置文件内容（未传入时不会隐式读取磁盘）
@@ -59,30 +99,36 @@ export function loadStandaloneGatewayTargets(
     return parsed.data;
   }
 
-  const url = env.QTGATEWAY_URL?.trim();
-  const username = env.QTGATEWAY_USERNAME?.trim();
-  const password = env.QTGATEWAY_PASSWORD;
-  const hasAnySingleEnv = Boolean(url || username || password);
-  if (hasAnySingleEnv) {
-    const missing: string[] = [];
-    if (!url) missing.push('QTGATEWAY_URL');
-    if (!username) missing.push('QTGATEWAY_USERNAME');
-    if (!password) missing.push('QTGATEWAY_PASSWORD');
-    if (missing.length > 0) {
-      throw new Error(`单网关环境变量不完整，缺少：${missing.join('、')}`);
-    }
-    const name = env.QTGATEWAY_NAME?.trim() || 'default';
-    const parsed = TargetConfigSchema.safeParse({
-      id: 'default',
-      name,
-      url,
-      username,
-      password,
-    });
-    if (!parsed.success) {
-      throw new Error(`单网关环境变量配置无效：${parsed.error.issues[0]?.message ?? '格式错误'}`);
-    }
-    return [parsed.data];
+  const singleFromEnv = resolveSingleTargetFromFields({
+    label: '单网关环境变量',
+    url: env.QTGATEWAY_URL,
+    username: env.QTGATEWAY_USERNAME,
+    password: env.QTGATEWAY_PASSWORD,
+    name: env.QTGATEWAY_NAME,
+    missingNames: {
+      url: 'QTGATEWAY_URL',
+      username: 'QTGATEWAY_USERNAME',
+      password: 'QTGATEWAY_PASSWORD',
+    },
+  });
+  if (singleFromEnv) {
+    return [singleFromEnv];
+  }
+
+  const singleFromPluginOption = resolveSingleTargetFromFields({
+    label: 'Claude Code 插件配置（userConfig）',
+    url: env.CLAUDE_PLUGIN_OPTION_GATEWAY_URL,
+    username: env.CLAUDE_PLUGIN_OPTION_GATEWAY_USERNAME,
+    password: env.CLAUDE_PLUGIN_OPTION_GATEWAY_PASSWORD,
+    name: env.CLAUDE_PLUGIN_OPTION_GATEWAY_NAME,
+    missingNames: {
+      url: 'gateway_url',
+      username: 'gateway_username',
+      password: 'gateway_password',
+    },
+  });
+  if (singleFromPluginOption) {
+    return [singleFromPluginOption];
   }
 
   if (configFile?.targets && configFile.targets.length > 0) {
@@ -94,7 +140,7 @@ export function loadStandaloneGatewayTargets(
   }
 
   throw new Error(
-    '缺少网关连接配置：请运行 qtgateway-mcp setup 进行交互式配置，或设置 QTGATEWAY_URL/QTGATEWAY_USERNAME/QTGATEWAY_PASSWORD 或 QTGATEWAY_TARGETS',
+    '缺少网关连接配置：请运行 qtgateway-mcp setup（或 Claude Code 内执行 /plugin configure）完成配置，或设置 QTGATEWAY_URL/QTGATEWAY_USERNAME/QTGATEWAY_PASSWORD',
   );
 }
 

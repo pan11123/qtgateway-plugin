@@ -179,7 +179,12 @@ async function main(): Promise<void> {
     return;
   }
 
-  const scope = McpScopeSchema.parse(process.env.QTGATEWAY_SCOPE?.trim() || configFile?.scope || 'full');
+  const scope = McpScopeSchema.parse(
+    process.env.QTGATEWAY_SCOPE?.trim() ||
+      process.env.CLAUDE_PLUGIN_OPTION_GATEWAY_SCOPE?.trim() ||
+      configFile?.scope ||
+      'full',
+  );
   const server = createGatewayMcpServer({ resolver, scope });
   const transport = new StdioServerTransport();
   await server.connect(transport);

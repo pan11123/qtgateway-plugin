@@ -248,6 +248,22 @@ describe('qtgateway-mcp 交互式配置、状态与连通性测试', () => {
       print: (line) => envLines.push(line),
     });
     expect(envLines.join('\n')).toContain('来源：环境变量 QTGATEWAY_SCOPE');
+
+    const pluginOptLines: string[] = [];
+    await runStatusCommand({
+      configPath,
+      env: {
+        CLAUDE_PLUGIN_OPTION_GATEWAY_URL: 'https://opt.example.com',
+        CLAUDE_PLUGIN_OPTION_GATEWAY_USERNAME: 'opt-admin',
+        CLAUDE_PLUGIN_OPTION_GATEWAY_PASSWORD: 'opt-secret-password',
+        CLAUDE_PLUGIN_OPTION_GATEWAY_SCOPE: 'configure',
+      },
+      print: (line) => pluginOptLines.push(line),
+    });
+    const pluginOptText = pluginOptLines.join('\n');
+    expect(pluginOptText).toContain('来源：Claude Code 插件配置 (userConfig)');
+    expect(pluginOptText).toContain('https://opt.example.com');
+    expect(pluginOptText).not.toContain('opt-secret-password');
   });
 
   it('runTestCommand 支持全部与单台网关连通性测试，凭据错误时返回失败', async () => {
