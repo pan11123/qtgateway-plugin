@@ -1,9 +1,17 @@
 import { hasMcpScope, type McpScope } from '../scope.js';
+import { batchEnableTool, collectionIntervalTool } from './batch.js';
 import { createDiagnosticToolDefinitions } from './diagnostic.js';
+import { collectionAnalysisTool } from './collection-analysis.js';
+import { logAnalysisTool } from './log-analysis.js';
 import type { GatewayToolDeps, McpToolDefinition } from './helpers.js';
 import { createNorthboundToolDefinitions } from './northbound.js';
 import { createSouthboundToolDefinitions } from './southbound.js';
 import { createVariableAndTemplateToolDefinitions } from './variable-template.js';
+import { profileTool } from './device-configuration.js';
+import { dependenciesTool, validationTool } from './configuration-analysis.js';
+import { changeListTool } from './change-list.js';
+import { historyComparisonTool } from './history-comparison.js';
+import { commandTraceTool } from './command-trace.js';
 
 export type {
   GatewayTargetResolver,
@@ -17,7 +25,7 @@ export type {
 export { compactToolResult, formatToolError } from './helpers.js';
 
 /**
- * 构建完整的 QtGateway 运维工具定义清单（共 25 个网关工具），并可按权限档位过滤。
+ * 构建完整的 QtGateway 运维工具定义清单，并可按权限档位过滤。
  *
  * @param deps 目标网关解析器与可选写操作审计回调
  * @param scope 可选权限过滤档位，默认 `'full'`（返回全部工具）
@@ -29,7 +37,17 @@ export function createGatewayToolDefinitions(
 ): McpToolDefinition[] {
   const all = [
     ...createDiagnosticToolDefinitions(deps),
+    collectionAnalysisTool(deps),
+    logAnalysisTool(deps),
+    historyComparisonTool(deps),
+    commandTraceTool(deps),
+    profileTool(deps),
+    dependenciesTool(deps),
+    validationTool(deps),
     ...createSouthboundToolDefinitions(deps),
+    collectionIntervalTool(deps),
+    batchEnableTool(deps),
+    changeListTool(deps),
     ...createVariableAndTemplateToolDefinitions(deps),
     ...createNorthboundToolDefinitions(deps),
   ];

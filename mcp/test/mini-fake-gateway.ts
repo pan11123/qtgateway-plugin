@@ -4,7 +4,10 @@ import { createServer, type Server } from 'node:http';
 /**
  * 供 `@qgc/mcp` 单元测试使用的最小假 QtGateway 服务，覆盖登录、状态、南向/北向/变量/模板 CRUD 与点位测试读写。
  */
-export async function startMiniFakeGateway(): Promise<{
+export async function startMiniFakeGateway(
+  read?: (url: URL) => unknown,
+  write?: (url: URL, body: Record<string, unknown> | undefined) => unknown,
+): Promise<{
   baseUrl: string;
   calls: Array<{ method: string; path: string; search: string; body?: unknown }>;
   close: () => Promise<void>;
@@ -22,7 +25,7 @@ export async function startMiniFakeGateway(): Promise<{
     const method = req.method ?? 'GET';
     const chunks: Buffer[] = [];
     req.on('data', (c: Buffer) => chunks.push(c));
-    req.on('end', () => {
+    req.on('end', async () => {
       const rawText = Buffer.concat(chunks).toString('utf8').trim();
       const body = rawText ? (JSON.parse(rawText) as Record<string, unknown>) : undefined;
       calls.push({ method, path, search: url.search, ...(body !== undefined ? { body } : {}) });
@@ -45,6 +48,38 @@ export async function startMiniFakeGateway(): Promise<{
 
       if (req.headers.authorization !== `Bearer ${validToken}`) {
         send(401, { title: '未登录', status: 401, code: 'TOKEN_INVALID' });
+        return;
+      }
+
+      const handle = method === 'GET' ? read : write;
+      if (handle) {
+        const data = handle(url, body);
+        if (data instanceof Response) {
+          send(data.status, await data.json());
+          return;
+        }
+        if (data !== undefined) {
+          send(200, { data });
+          return;
+        }
+      }
+
+      if (method === 'GET' && path === '/api/plugins/southbound') {
+        send(200, { data: [
+          { manifest: { pluginId: 'modbusTcp', capabilities: ['collection'] } },
+          { manifest: { pluginId: 'mqttClient', capabilities: ['event-driven'] } },
+          { manifest: { pluginId: 'httpClient', capabilities: ['node-batch', 'write-only-ack'] } },
+        ] });
+        return;
+      }
+
+      if (method === 'POST' && path === '/api/data-monitor/actions/collect-now') {
+        send(200, { data: { requestedCount: 1 } });
+        return;
+      }
+
+      if (method === 'POST' && path === '/api/points/10/actions/test-read') {
+        send(200, { data: { pointId: 10, success: true } });
         return;
       }
 
@@ -121,7 +156,16 @@ export async function startMiniFakeGateway(): Promise<{
       if (method === 'POST' && path === '/api/points/10/actions/test-write') {
         lastWrittenValue = body?.value;
         send(200, {
-          data: { pointId: 10, requestedValue: body?.value, readbackValue: body?.value, matched: true },
+          data: {
+            pointId: 10,
+            success: true,
+            requestedValue: String(body?.value),
+            writtenRawValue: String(body?.value),
+            unit: null,
+            durationMilliseconds: 12,
+            errorCode: null,
+            error: null,
+          },
         });
         return;
       }

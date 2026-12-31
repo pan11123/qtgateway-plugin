@@ -61,6 +61,8 @@ export interface McpToolDefinition<TShape extends ZodRawShape = ZodRawShape> {
   minScope: McpScope;
   annotations: McpToolAnnotations;
   inputSchema: TShape;
+  /** 需要按资源提示可用参数时，保留未声明的键交给工具校验。 */
+  validateExtraKeys?: boolean;
   /** 根据当前入参判断本次调用是否属于高风险操作（需人工确认） */
   isHighRisk?: (input: Record<string, unknown>) => boolean;
   /** 生成用于人工审批弹窗的中文风险提示（可预查网关对象与删除影响） */
@@ -85,6 +87,34 @@ export const PluginConfigurationSchema = z.object({
 });
 
 /**
+ * 网关更新接口按完整对象写入。只补齐调用方省略的可写字段，一次详情读取同时校验对象和版本。
+ * 显式 null、false、0 和空数组均表示调用方确认的值，不可用默认值替换。
+ */
+export async function prepareUpdate(
+  id: number, version: number | undefined, input: Record<string, unknown>, keys: readonly string[],
+  load: () => Promise<unknown>,
+  readField: (row: Record<string, unknown>, key: string) => unknown = (row, key) => row[key],
+) {
+  const missing = keys.filter(key => input[key] === undefined);
+  if (version !== undefined && !missing.length) return { version, body: input };
+  const current = await load() as Record<string, unknown> | null;
+  if (!current || current.id !== id || typeof current.version !== 'number' ||
+      !Number.isSafeInteger(current.version) || current.version < 0) {
+    throw new Error('网关详情缺少正确的对象标识或版本，已取消更新');
+  }
+  if (version !== undefined && version !== current.version) {
+    throw new GatewayError(409, 'VERSION_CONFLICT', '配置版本已变化，请重新查询后确认', null, null);
+  }
+  const body = { ...input };
+  for (const key of missing) {
+    const value = readField(current, key);
+    if (value === undefined) throw new Error(`网关详情缺少 ${key}，无法安全保留原值，已取消更新`);
+    body[key] = value;
+  }
+  return { version: current.version, body };
+}
+
+/**
  * 包装工具返回值：把带时区的时间字段转换为上海时间，并在结果过长时截断以保护模型上下文。
  *
  * @param value 工具原始返回值
@@ -95,33 +125,13 @@ export function compactToolResult(value: unknown): unknown {
     return { ok: true };
   }
   const normalized = normalizeToolTimestampsToShanghai(value);
-  const raw = JSON.stringify(normalized);
-  if (raw.length <= MAX_RESULT_JSON_CHARS) {
+  // 页码及诊断游标指向整页结束位置。截短 items 会让下一页永远越过被截掉的记录。
+  if (Array.isArray(normalized) || (normalized && typeof normalized === 'object' &&
+    (('items' in normalized && Array.isArray(normalized.items)) || 'targets' in normalized))) {
     return normalized;
   }
-  if (Array.isArray(normalized)) {
-    const sliced = normalized.slice(0, 30);
-    return {
-      items: sliced,
-      totalCount: normalized.length,
-      truncated: true,
-      note: `结果共 ${normalized.length} 项，为保护上下文已截断为前 ${sliced.length} 项，请缩小筛选范围或分页查询。`,
-    };
-  }
-  if (typeof normalized === 'object') {
-    const obj = normalized as Record<string, unknown>;
-    if (Array.isArray(obj.items)) {
-      const sliced = obj.items.slice(0, 30);
-      return {
-        ...obj,
-        items: sliced,
-        returnedCount: sliced.length,
-        originalItemsInPage: obj.items.length,
-        truncated: true,
-        note: `当前返回数据过大，已保留前 ${sliced.length} 条；请使用分页或关键词筛选获取其余记录。`,
-      };
-    }
-  }
+  const raw = JSON.stringify(normalized);
+  if (raw.length <= MAX_RESULT_JSON_CHARS) return normalized;
   return {
     truncated: true,
     preview: raw.slice(0, MAX_RESULT_JSON_CHARS),
@@ -229,8 +239,10 @@ export async function runAuditedGatewayWrite<T>(
     action: string;
     summary: string;
     call: (client: GatewayClient) => Promise<T>;
+    /** 部分批量接口以 HTTP 200 返回逐项失败，必须在记录成功审计前核对。 */
+    checkResult?: (result: T) => { code: string; error: string } | undefined;
   },
-): Promise<{ ok: true; gatewayName: string; data: unknown } | { ok: false; error: string; code?: string }> {
+): Promise<{ ok: true; gatewayName: string; data: unknown } | { ok: false; error: string; code?: string; data?: unknown }> {
   try {
     assertScope(context.scope, params.requiredScope, params.summary);
   } catch (error) {
@@ -246,14 +258,17 @@ export async function runAuditedGatewayWrite<T>(
 
   try {
     const result = await resolved.call(params.call);
+    const failure = params.checkResult?.(result);
     await deps.onGatewayWrite?.({
       targetId: resolved.id,
       gatewayName: resolved.name,
       toolName: params.toolName,
       operation: params.action,
       summary: params.summary,
-      succeeded: true,
+      succeeded: !failure,
+      ...(failure ? { reason: failure.error } : {}),
     });
+    if (failure) return { ok: false, ...failure, data: compactToolResult(result) };
     return { ok: true, gatewayName: resolved.name, data: compactToolResult(result) };
   } catch (error) {
     const formatted = formatToolError(error);
@@ -278,11 +293,13 @@ export function defineGatewayTool<TShape extends ZodRawShape>(config: {
   minScope: McpScope;
   annotations: McpToolAnnotations;
   inputSchema: TShape;
+  validateExtraKeys?: boolean;
   isHighRisk?: (input: z.infer<z.ZodObject<TShape>>) => boolean;
   buildApprovalReason?: (input: z.infer<z.ZodObject<TShape>>) => Promise<string>;
   execute: (input: z.infer<z.ZodObject<TShape>>, context: McpToolExecutionContext) => Promise<unknown>;
 }): McpToolDefinition {
-  const parser = z.object(config.inputSchema);
+  const schema = z.object(config.inputSchema);
+  const parser = config.validateExtraKeys ? schema.passthrough() : schema;
   return {
     name: config.name,
     title: config.title,
@@ -290,12 +307,18 @@ export function defineGatewayTool<TShape extends ZodRawShape>(config: {
     minScope: config.minScope,
     annotations: config.annotations,
     inputSchema: config.inputSchema,
+    validateExtraKeys: config.validateExtraKeys,
     ...(config.isHighRisk
       ? { isHighRisk: (raw) => config.isHighRisk!(parser.parse(raw)) }
       : {}),
     ...(config.buildApprovalReason
       ? { buildApprovalReason: (raw) => config.buildApprovalReason!(parser.parse(raw)) }
       : {}),
-    execute: (raw, context) => config.execute(parser.parse(raw), context),
+    execute: async (raw, context) => {
+      if (!hasMcpScope(context.scope, config.minScope)) {
+        return { ok: false, error: `权限不足：${config.title}需要 ${config.minScope} 权限` };
+      }
+      return config.execute(parser.parse(raw), context);
+    },
   };
 }

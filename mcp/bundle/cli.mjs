@@ -2326,25 +2326,25 @@ var require_resolve = __commonJS({
       return false;
     }
     function countKeys(schema) {
-      let count = 0;
+      let count3 = 0;
       for (const key in schema) {
         if (key === "$ref")
           return Infinity;
-        count++;
+        count3++;
         if (SIMPLE_INLINED.has(key))
           continue;
         if (typeof schema[key] == "object") {
-          (0, util_1.eachItem)(schema[key], (sch) => count += countKeys(sch));
+          (0, util_1.eachItem)(schema[key], (sch) => count3 += countKeys(sch));
         }
-        if (count === Infinity)
+        if (count3 === Infinity)
           return Infinity;
       }
-      return count;
+      return count3;
     }
-    function getFullPath(resolver, id = "", normalize) {
+    function getFullPath(resolver, id2 = "", normalize) {
       if (normalize !== false)
-        id = normalizeId(id);
-      const p = resolver.parse(id);
+        id2 = normalizeId(id2);
+      const p = resolver.parse(id2);
       return _getFullPath(resolver, p);
     }
     exports.getFullPath = getFullPath;
@@ -2354,13 +2354,13 @@ var require_resolve = __commonJS({
     }
     exports._getFullPath = _getFullPath;
     var TRAILING_SLASH_HASH = /#\/?$/;
-    function normalizeId(id) {
-      return id ? id.replace(TRAILING_SLASH_HASH, "") : "";
+    function normalizeId(id2) {
+      return id2 ? id2.replace(TRAILING_SLASH_HASH, "") : "";
     }
     exports.normalizeId = normalizeId;
-    function resolveUrl(resolver, baseId, id) {
-      id = normalizeId(id);
-      return resolver.resolve(baseId, id);
+    function resolveUrl(resolver, baseId, id2) {
+      id2 = normalizeId(id2);
+      return resolver.resolve(baseId, id2);
     }
     exports.resolveUrl = resolveUrl;
     var ANCHOR = /^[a-z_][-a-z0-9._]*$/i;
@@ -3130,8 +3130,8 @@ var require_compile = __commonJS({
       if (Object.keys(root.schema).length > 0 && refPath === baseId) {
         return getJsonPointer.call(this, p, root);
       }
-      const id = (0, resolve_1.normalizeId)(refPath);
-      const schOrRef = this.refs[id] || this.schemas[id];
+      const id2 = (0, resolve_1.normalizeId)(refPath);
+      const schOrRef = this.refs[id2] || this.schemas[id2];
       if (typeof schOrRef == "string") {
         const sch = resolveSchema.call(this, root, schOrRef);
         if (typeof (sch === null || sch === void 0 ? void 0 : sch.schema) !== "object")
@@ -3142,7 +3142,7 @@ var require_compile = __commonJS({
         return;
       if (!schOrRef.validate)
         compileSchema.call(this, schOrRef);
-      if (id === (0, resolve_1.normalizeId)(ref)) {
+      if (id2 === (0, resolve_1.normalizeId)(ref)) {
         const { schema } = schOrRef;
         const { schemaId } = this.opts;
         const schId = schema[schemaId];
@@ -4625,15 +4625,15 @@ var require_core = __commonJS({
             this.addSchema(sch, void 0, _meta, _validateSchema);
           return this;
         }
-        let id;
+        let id2;
         if (typeof schema === "object") {
           const { schemaId } = this.opts;
-          id = schema[schemaId];
-          if (id !== void 0 && typeof id != "string") {
+          id2 = schema[schemaId];
+          if (id2 !== void 0 && typeof id2 != "string") {
             throw new Error(`schema ${schemaId} must be string`);
           }
         }
-        key = (0, resolve_1.normalizeId)(key || id);
+        key = (0, resolve_1.normalizeId)(key || id2);
         this._checkUnique(key);
         this.schemas[key] = this._addSchema(schema, _meta, key, _validateSchema, true);
         return this;
@@ -4712,11 +4712,11 @@ var require_core = __commonJS({
           case "object": {
             const cacheKey2 = schemaKeyRef;
             this._cache.delete(cacheKey2);
-            let id = schemaKeyRef[this.opts.schemaId];
-            if (id) {
-              id = (0, resolve_1.normalizeId)(id);
-              delete this.schemas[id];
-              delete this.refs[id];
+            let id2 = schemaKeyRef[this.opts.schemaId];
+            if (id2) {
+              id2 = (0, resolve_1.normalizeId)(id2);
+              delete this.schemas[id2];
+              delete this.refs[id2];
             }
             return this;
           }
@@ -4823,10 +4823,10 @@ var require_core = __commonJS({
         }
       }
       _addSchema(schema, meta3, baseId, validateSchema = this.opts.validateSchema, addSchema = this.opts.addUsedSchema) {
-        let id;
+        let id2;
         const { schemaId } = this.opts;
         if (typeof schema == "object") {
-          id = schema[schemaId];
+          id2 = schema[schemaId];
         } else {
           if (this.opts.jtd)
             throw new Error("schema must be object");
@@ -4836,7 +4836,7 @@ var require_core = __commonJS({
         let sch = this._cache.get(schema);
         if (sch !== void 0)
           return sch;
-        baseId = (0, resolve_1.normalizeId)(id || baseId);
+        baseId = (0, resolve_1.normalizeId)(id2 || baseId);
         const localRefs = resolve_1.getSchemaRefs.call(this, schema, baseId);
         sch = new compile_1.SchemaEnv({ schema, schemaId, meta: meta3, baseId, localRefs });
         this._cache.set(sch.schema, sch);
@@ -4849,9 +4849,9 @@ var require_core = __commonJS({
           this.validateSchema(schema, true);
         return sch;
       }
-      _checkUnique(id) {
-        if (this.schemas[id] || this.refs[id]) {
-          throw new Error(`schema with key or id "${id}" already exists`);
+      _checkUnique(id2) {
+        if (this.schemas[id2] || this.refs[id2]) {
+          throw new Error(`schema with key or id "${id2}" already exists`);
         }
       }
       _compileSchemaEnv(sch) {
@@ -5877,8 +5877,8 @@ var require_contains = __commonJS({
         cxt.result(valid, () => cxt.reset());
         function validateItemsWithCount() {
           const schValid = gen.name("_valid");
-          const count = gen.let("count", 0);
-          validateItems(schValid, () => gen.if(schValid, () => checkLimits(count)));
+          const count3 = gen.let("count", 0);
+          validateItems(schValid, () => gen.if(schValid, () => checkLimits(count3)));
         }
         function validateItems(_valid, block) {
           gen.forRange("i", 0, len, (i) => {
@@ -5891,16 +5891,16 @@ var require_contains = __commonJS({
             block();
           });
         }
-        function checkLimits(count) {
-          gen.code((0, codegen_1._)`${count}++`);
+        function checkLimits(count3) {
+          gen.code((0, codegen_1._)`${count3}++`);
           if (max === void 0) {
-            gen.if((0, codegen_1._)`${count} >= ${min}`, () => gen.assign(valid, true).break());
+            gen.if((0, codegen_1._)`${count3} >= ${min}`, () => gen.assign(valid, true).break());
           } else {
-            gen.if((0, codegen_1._)`${count} > ${max}`, () => gen.assign(valid, false).break());
+            gen.if((0, codegen_1._)`${count3} > ${max}`, () => gen.assign(valid, false).break());
             if (min === 1)
               gen.assign(valid, true);
             else
-              gen.if((0, codegen_1._)`${count} >= ${min}`, () => gen.assign(valid, true));
+              gen.if((0, codegen_1._)`${count3} >= ${min}`, () => gen.assign(valid, true));
           }
         }
       }
@@ -8595,14 +8595,14 @@ function codePointLength(str) {
   const units = str.length;
   if (!highSurrogate.test(str))
     return units;
-  let count = units;
+  let count3 = units;
   for (let i = 0; i < units - 1; i++) {
     if ((str.charCodeAt(i) & 64512) === 55296 && (str.charCodeAt(i + 1) & 64512) === 56320) {
-      count--;
+      count3--;
       i++;
     }
   }
-  return count;
+  return count3;
 }
 function getLengthableOrigin(input2) {
   if (Array.isArray(input2))
@@ -10986,15 +10986,15 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     const syms = normalized.symbolKeys;
     const doc = new Doc(["payload", "ctx"], { shape, inst, memo: memo2, syms });
     const parseStr = (k) => `shape[${k}]._zod.run({ value: input[${k}], issues: [] }, ctx)`;
-    const prefixStr = (id, k) => `
-          let ${id}_ab = false;
-          for (let i = 0; i < ${id}.issues.length; i++) {
-            const iss = ${id}.issues[i];
+    const prefixStr = (id2, k) => `
+          let ${id2}_ab = false;
+          for (let i = 0; i < ${id2}.issues.length; i++) {
+            const iss = ${id2}.issues[i];
             iss.path = iss.path ? [${k}, ...iss.path] : [${k}];
             payload.issues.push(iss);
-            if (iss.continue !== true) ${id}_ab = true;
+            if (iss.continue !== true) ${id2}_ab = true;
           }
-          if (${id}_ab && ctx && ctx.abortEarly) {
+          if (${id2}_ab && ctx && ctx.abortEarly) {
             payload.value = newResult;
             return payload;
           }`;
@@ -11008,34 +11008,34 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     for (const key of normalized.allKeys) {
       if (key === "__proto__")
         continue;
-      const id = ids[key];
+      const id2 = ids[key];
       const k = typeof key === "symbol" ? `syms[${syms.indexOf(key)}]` : esc(key);
       const isPresent = `${k} in input`;
       const schema = shape[key];
       const optin = schema?._zod?.optin;
       const isOptionalIn = optin !== void 0;
       const isOptionalOut = schema?._zod?.optout === "optional";
-      doc.write(`const ${id} = ${parseStr(k)};`);
+      doc.write(`const ${id2} = ${parseStr(k)};`);
       if (isOptionalIn && isOptionalOut) {
-        const assign = optin === "optional" ? `${id}_present` : `${id}.value !== undefined || ${id}_present`;
+        const assign = optin === "optional" ? `${id2}_present` : `${id2}.value !== undefined || ${id2}_present`;
         doc.write(`
-        const ${id}_present = ${isPresent};
-        if (!${id}.issues.length || ${id}_present) {
-          if (${id}.issues.length) {${prefixStr(id, k)}
+        const ${id2}_present = ${isPresent};
+        if (!${id2}.issues.length || ${id2}_present) {
+          if (${id2}.issues.length) {${prefixStr(id2, k)}
           }
 
           if (${assign}) {
-            newResult[${k}] = ${id}.value;
+            newResult[${k}] = ${id2}.value;
           }
         }
 
       `);
       } else if (!isOptionalIn) {
         doc.write(`
-        const ${id}_present = ${isPresent};
-        if (${id}.issues.length) {${prefixStr(id, k)}
+        const ${id2}_present = ${isPresent};
+        if (${id2}.issues.length) {${prefixStr(id2, k)}
         }
-        if (!${id}_present && !${id}.issues.length) {
+        if (!${id2}_present && !${id2}.issues.length) {
           payload.issues.push({
             code: "invalid_type",
             expected: "nonoptional",
@@ -11048,22 +11048,22 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
           }
         }
 
-        if (${id}_present) {
-          newResult[${k}] = ${id}.value;
+        if (${id2}_present) {
+          newResult[${k}] = ${id2}.value;
         }
 
       `);
       } else {
         doc.write(`
-        if (${id}.issues.length) {${prefixStr(id, k)}
+        if (${id2}.issues.length) {${prefixStr(id2, k)}
         }
       `);
         if (optin === "defaulted") {
-          doc.write(`newResult[${k}] = ${id}.value;`);
+          doc.write(`newResult[${k}] = ${id2}.value;`);
         } else {
           doc.write(`
-        if (${id}.value !== undefined || ${isPresent}) {
-          newResult[${k}] = ${id}.value;
+        if (${id2}.value !== undefined || ${isPresent}) {
+          newResult[${k}] = ${id2}.value;
         }
       `);
         }
@@ -12985,8 +12985,8 @@ function az_default() {
 }
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/be.js
-function getBelarusianPlural(count, one, few, many) {
-  const absCount = Math.abs(count);
+function getBelarusianPlural(count3, one, few, many) {
+  const absCount = Math.abs(count3);
   const lastDigit = absCount % 10;
   const lastTwoDigits = absCount % 100;
   if (lastTwoDigits >= 11 && lastTwoDigits <= 19) {
@@ -15633,8 +15633,8 @@ function hu_default() {
 }
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/hy.js
-function getArmenianPlural(count, one, many) {
-  return Math.abs(count) === 1 ? one : many;
+function getArmenianPlural(count3, one, many) {
+  return Math.abs(count3) === 1 ? one : many;
 }
 function withDefiniteArticle(word) {
   if (!word)
@@ -18372,8 +18372,8 @@ function ro_default() {
 }
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/ru.js
-function getRussianPlural(count, one, few, many) {
-  const absCount = Math.abs(count);
+function getRussianPlural(count3, one, few, many) {
+  const absCount = Math.abs(count3);
   const lastDigit = absCount % 10;
   const lastTwoDigits = absCount % 100;
   if (lastTwoDigits >= 11 && lastTwoDigits <= 19) {
@@ -23091,26 +23091,26 @@ function extractDefs(ctx, schema) {
     return;
   const idToSchema = /* @__PURE__ */ new Map();
   for (const entry of ctx.seen.entries()) {
-    const id = ctx.metadataRegistry.get(entry[0])?.id;
-    if (id) {
-      const existing = idToSchema.get(id);
+    const id2 = ctx.metadataRegistry.get(entry[0])?.id;
+    if (id2) {
+      const existing = idToSchema.get(id2);
       if (existing && existing !== entry[0]) {
-        throw new Error(`Duplicate schema id "${id}" detected during JSON Schema conversion. Two different schemas cannot share the same id when converted together.`);
+        throw new Error(`Duplicate schema id "${id2}" detected during JSON Schema conversion. Two different schemas cannot share the same id when converted together.`);
       }
-      idToSchema.set(id, entry[0]);
+      idToSchema.set(id2, entry[0]);
     }
   }
   const makeURI = (entry) => {
     const defsSegment = ctx.target === "draft-2020-12" ? "$defs" : "definitions";
     if (ctx.external) {
       const externalId = ctx.external.registry.get(entry[0])?.id;
-      const uriGenerator = ctx.external.uri ?? ((id2) => id2);
+      const uriGenerator = ctx.external.uri ?? ((id3) => id3);
       if (externalId) {
         return { ref: uriGenerator(externalId) };
       }
-      const id = entry[1].defId ?? entry[1].schema.id ?? `schema${ctx.counter++}`;
-      entry[1].defId = id;
-      return { defId: id, ref: `${uriGenerator("__shared")}#/${defsSegment}/${encodeJSONPointerSegment(id)}` };
+      const id2 = entry[1].defId ?? entry[1].schema.id ?? `schema${ctx.counter++}`;
+      entry[1].defId = id2;
+      return { defId: id2, ref: `${uriGenerator("__shared")}#/${defsSegment}/${encodeJSONPointerSegment(id2)}` };
     }
     const uriPrefix = `#`;
     const defUriPrefix = `${uriPrefix}/${defsSegment}/`;
@@ -23158,8 +23158,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         continue;
       }
     }
-    const id = ctx.metadataRegistry.get(entry[0])?.id;
-    if (id) {
+    const id2 = ctx.metadataRegistry.get(entry[0])?.id;
+    if (id2) {
       extractToDef(entry);
       continue;
     }
@@ -23392,10 +23392,10 @@ function finalize(ctx, schema) {
   } else {
   }
   if (ctx.external?.uri) {
-    const id = ctx.external.registry.get(schema)?.id;
-    if (!id)
+    const id2 = ctx.external.registry.get(schema)?.id;
+    if (!id2)
       throw new Error("Schema is missing an `id` property");
-    result.$id = ctx.external.uri(id);
+    result.$id = ctx.external.uri(id2);
   }
   assignProps(result, root.defId ? root.schema : root.def ?? root.schema);
   const rootMetaId = ctx.metadataRegistry.get(schema)?.id;
@@ -24001,7 +24001,7 @@ function stringifyKeyNames(bySchema, json3, visited) {
   const values = json3.enum ?? (json3.const !== void 0 ? [json3.const] : void 0);
   if (!numericType && !values?.some((v) => typeof v === "number"))
     return json3;
-  const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id, ...rest } = json3;
+  const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id: id2, ...rest } = json3;
   if (rest.enum)
     rest.enum = rest.enum.map((v) => typeof v === "number" ? String(v) : v);
   else if (typeof rest.const === "number")
@@ -30729,28 +30729,28 @@ data:
     }
     if (isJSONRPCResultResponse(message) || isJSONRPCErrorResponse(message)) {
       this._requestResponseMap.set(requestId, message);
-      const relatedIds = Array.from(this._requestToStreamMapping.entries()).filter(([_, sid]) => sid === streamId).map(([id]) => id);
-      const allResponsesReady = relatedIds.every((id) => this._requestResponseMap.has(id));
+      const relatedIds = Array.from(this._requestToStreamMapping.entries()).filter(([_, sid]) => sid === streamId).map(([id2]) => id2);
+      const allResponsesReady = relatedIds.every((id2) => this._requestResponseMap.has(id2));
       if (allResponsesReady) {
         if (!stream) {
           if (this._closed) {
-            for (const id of relatedIds) {
-              this._requestResponseMap.delete(id);
-              this._requestToStreamMapping.delete(id);
+            for (const id2 of relatedIds) {
+              this._requestResponseMap.delete(id2);
+              this._requestToStreamMapping.delete(id2);
             }
             return;
           }
           if (!this._enableJsonResponse && this._eventStore && this._resumableStreams.has(streamId)) {
-            for (const id of relatedIds) {
-              this._requestResponseMap.delete(id);
-              this._requestToStreamMapping.delete(id);
+            for (const id2 of relatedIds) {
+              this._requestResponseMap.delete(id2);
+              this._requestToStreamMapping.delete(id2);
             }
             this._resumableStreams.delete(streamId);
             return;
           }
-          for (const id of relatedIds) {
-            this._requestResponseMap.delete(id);
-            this._requestToStreamMapping.delete(id);
+          for (const id2 of relatedIds) {
+            this._requestResponseMap.delete(id2);
+            this._requestToStreamMapping.delete(id2);
           }
           throw new Error(`No connection established for request ID: ${String(requestId)}`);
         }
@@ -30761,7 +30761,7 @@ data:
           if (this.sessionId !== void 0) {
             headers["mcp-session-id"] = this.sessionId;
           }
-          const responses = relatedIds.map((id) => this._requestResponseMap.get(id));
+          const responses = relatedIds.map((id2) => this._requestResponseMap.get(id2));
           if (responses.length === 1) {
             stream.resolveJson(new Response(JSON.stringify(responses[0]), { status: 200, headers }));
           } else {
@@ -30770,9 +30770,9 @@ data:
         } else {
           stream.cleanup();
         }
-        for (const id of relatedIds) {
-          this._requestResponseMap.delete(id);
-          this._requestToStreamMapping.delete(id);
+        for (const id2 of relatedIds) {
+          this._requestResponseMap.delete(id2);
+          this._requestToStreamMapping.delete(id2);
         }
         this._resumableStreams.delete(streamId);
       }
@@ -37479,7 +37479,7 @@ var ExperimentalServerTasks = class {
       if (hasPreviousToolUse) {
         const toolUseIds = new Set(previousContent.filter((c) => c.type === "tool_use").map((c) => c.id));
         const toolResultIds = new Set(lastContent.filter((c) => c.type === "tool_result").map((c) => c.toolUseId));
-        if (toolUseIds.size !== toolResultIds.size || ![...toolUseIds].every((id) => toolResultIds.has(id))) {
+        if (toolUseIds.size !== toolResultIds.size || ![...toolUseIds].every((id2) => toolResultIds.has(id2))) {
           throw new Error("ids of tool_result blocks and tool_use blocks from previous message do not match");
         }
       }
@@ -37904,7 +37904,7 @@ var Server = class extends Protocol {
       if (hasPreviousToolUse) {
         const toolUseIds = new Set(previousContent.filter((c) => c.type === "tool_use").map((c) => c.id));
         const toolResultIds = new Set(lastContent.filter((c) => c.type === "tool_result").map((c) => c.toolUseId));
-        if (toolUseIds.size !== toolResultIds.size || ![...toolUseIds].every((id) => toolResultIds.has(id))) {
+        if (toolUseIds.size !== toolResultIds.size || ![...toolUseIds].every((id2) => toolResultIds.has(id2))) {
           throw new Error("ids of tool_result blocks and tool_use blocks from previous message do not match");
         }
       }
@@ -38099,7 +38099,7 @@ var ExperimentalMcpServerTasks = class {
 
 // node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
 function toolInputElementCount(value, max) {
-  let count = 0;
+  let count3 = 0;
   const stack = [value];
   while (stack.length > 0) {
     const node2 = stack.pop();
@@ -38107,8 +38107,8 @@ function toolInputElementCount(value, max) {
       continue;
     if (Array.isArray(node2)) {
       for (const child of node2) {
-        if (++count > max)
-          return count;
+        if (++count3 > max)
+          return count3;
         if (child !== null && typeof child === "object")
           stack.push(child);
       }
@@ -38116,15 +38116,15 @@ function toolInputElementCount(value, max) {
       for (const key in node2) {
         if (!Object.prototype.hasOwnProperty.call(node2, key))
           continue;
-        if (++count > max)
-          return count;
+        if (++count3 > max)
+          return count3;
         const child = node2[key];
         if (child !== null && typeof child === "object")
           stack.push(child);
       }
     }
   }
-  return count;
+  return count3;
 }
 function resolveMaxToolInputElements(value) {
   if (value === void 0 || value === Infinity)
@@ -38700,14 +38700,14 @@ var McpServer = class {
     }
     return registeredPrompt;
   }
-  _createRegisteredTool(name, title, description, inputSchema, outputSchema, annotations, execution, _meta, handler) {
+  _createRegisteredTool(name, title, description, inputSchema, outputSchema, annotations2, execution, _meta, handler) {
     validateAndWarnToolName(name);
     const registeredTool = {
       title,
       description,
       inputSchema: getZodSchemaObject(inputSchema),
       outputSchema: getZodSchemaObject(outputSchema),
-      annotations,
+      annotations: annotations2,
       execution,
       _meta,
       handler,
@@ -38758,7 +38758,7 @@ var McpServer = class {
     let description;
     let inputSchema;
     let outputSchema;
-    let annotations;
+    let annotations2;
     if (typeof rest[0] === "string") {
       description = rest.shift();
     }
@@ -38767,17 +38767,17 @@ var McpServer = class {
       if (isZodRawShapeCompat(firstArg)) {
         inputSchema = rest.shift();
         if (rest.length > 1 && typeof rest[0] === "object" && rest[0] !== null && !isZodRawShapeCompat(rest[0])) {
-          annotations = rest.shift();
+          annotations2 = rest.shift();
         }
       } else if (typeof firstArg === "object" && firstArg !== null) {
         if (Object.values(firstArg).some((v) => typeof v === "object" && v !== null)) {
           throw new Error(`Tool ${name} expected a Zod schema or ToolAnnotations, but received an unrecognized object`);
         }
-        annotations = rest.shift();
+        annotations2 = rest.shift();
       }
     }
     const callback = rest[0];
-    return this._createRegisteredTool(name, void 0, description, inputSchema, outputSchema, annotations, { taskSupport: "forbidden" }, void 0, callback);
+    return this._createRegisteredTool(name, void 0, description, inputSchema, outputSchema, annotations2, { taskSupport: "forbidden" }, void 0, callback);
   }
   /**
    * Registers a tool with a config object and callback.
@@ -38786,8 +38786,8 @@ var McpServer = class {
     if (this._registeredTools[name]) {
       throw new Error(`Tool ${name} is already registered`);
     }
-    const { title, description, inputSchema, outputSchema, annotations, _meta } = config2;
-    return this._createRegisteredTool(name, title, description, inputSchema, outputSchema, annotations, { taskSupport: "forbidden" }, _meta, cb);
+    const { title, description, inputSchema, outputSchema, annotations: annotations2, _meta } = config2;
+    return this._createRegisteredTool(name, title, description, inputSchema, outputSchema, annotations2, { taskSupport: "forbidden" }, _meta, cb);
   }
   prompt(name, ...rest) {
     if (this._registeredPrompts[name]) {
@@ -38938,116 +38938,6 @@ var EMPTY_COMPLETION_RESULT = {
   }
 };
 
-// src/shanghai-time.ts
-var SHANGHAI_TIME_ZONE = "Asia/Shanghai";
-var SHANGHAI_FORMATTER = new Intl.DateTimeFormat("en-CA", {
-  timeZone: SHANGHAI_TIME_ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-  hourCycle: "h23"
-});
-var ISO_WITH_TZ_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/;
-var EXPLICIT_TZ_SUFFIX_RE = /(?:Z|z|[+-]\d{2}:?\d{2})$/;
-var NAIVE_SHANGHAI_RE = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T ](\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?)?$/;
-function trimSubMilliseconds(iso) {
-  return iso.replace(/\.(\d{3})\d+/, ".$1");
-}
-function isIsoWithTzString(value) {
-  return typeof value === "string" && ISO_WITH_TZ_RE.test(value);
-}
-function formatShanghaiDateTime(input2) {
-  const date5 = input2 instanceof Date ? input2 : new Date(trimSubMilliseconds(input2));
-  if (Number.isNaN(date5.getTime())) {
-    return typeof input2 === "string" ? input2 : "";
-  }
-  let year = "";
-  let month = "";
-  let day = "";
-  let hour = "";
-  let minute = "";
-  let second = "";
-  for (const part of SHANGHAI_FORMATTER.formatToParts(date5)) {
-    switch (part.type) {
-      case "year":
-        year = part.value;
-        break;
-      case "month":
-        month = part.value;
-        break;
-      case "day":
-        day = part.value;
-        break;
-      case "hour":
-        hour = part.value;
-        break;
-      case "minute":
-        minute = part.value;
-        break;
-      case "second":
-        second = part.value;
-        break;
-    }
-  }
-  return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
-}
-function parseShanghaiOrIsoToUtc(input2) {
-  const trimmed = input2.trim();
-  if (!trimmed) {
-    return input2;
-  }
-  if (EXPLICIT_TZ_SUFFIX_RE.test(trimmed)) {
-    const parsed = new Date(trimSubMilliseconds(trimmed));
-    return Number.isNaN(parsed.getTime()) ? input2 : parsed.toISOString();
-  }
-  const match = NAIVE_SHANGHAI_RE.exec(trimmed);
-  if (!match) {
-    return input2;
-  }
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const hour = match[4] ? Number(match[4]) : 0;
-  const minute = match[5] ? Number(match[5]) : 0;
-  const second = match[6] ? Number(match[6]) : 0;
-  const ms = match[7] ? Number(match[7].slice(0, 3).padEnd(3, "0")) : 0;
-  if (month < 1 || month > 12 || day < 1 || day > 31 || hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 59) {
-    return input2;
-  }
-  const calendarCheck = new Date(Date.UTC(year, month - 1, day));
-  if (calendarCheck.getUTCFullYear() !== year || calendarCheck.getUTCMonth() !== month - 1 || calendarCheck.getUTCDate() !== day) {
-    return input2;
-  }
-  return new Date(Date.UTC(year, month - 1, day, hour - 8, minute, second, ms)).toISOString();
-}
-function normalizeToolTimestampsToShanghai(value) {
-  if (value instanceof Date) {
-    return formatShanghaiDateTime(value);
-  }
-  if (typeof value === "string") {
-    return ISO_WITH_TZ_RE.test(value) ? formatShanghaiDateTime(value) : value;
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => normalizeToolTimestampsToShanghai(item));
-  }
-  if (value !== null && typeof value === "object") {
-    const obj = value;
-    const normalized = {};
-    for (const [key, entryValue] of Object.entries(obj)) {
-      const nextValue = normalizeToolTimestampsToShanghai(entryValue);
-      const shouldStripUtcSuffix = key.endsWith("Utc") && key.length > 3 && (entryValue === null || entryValue instanceof Date || isIsoWithTzString(entryValue));
-      const candidateKey = shouldStripUtcSuffix ? key.slice(0, -3) : key;
-      const targetKey = shouldStripUtcSuffix && !(candidateKey in obj) && !(candidateKey in normalized) ? candidateKey : key;
-      normalized[targetKey] = nextValue;
-    }
-    return normalized;
-  }
-  return value;
-}
-
 // src/gateway-client.ts
 var GatewayNetworkInterfaceSummarySchema = external_exports.object({
   interfaceName: external_exports.string(),
@@ -39106,6 +38996,7 @@ var GatewayClient = class {
   requestTimeoutMs;
   uploadTimeoutMs;
   session = null;
+  missingRoutes = /* @__PURE__ */ new Set();
   /** 在途的登录或续期；并发调用共享它，刷新令牌因此不会被同时使用两次 */
   pending = null;
   constructor(options) {
@@ -39166,6 +39057,23 @@ var GatewayClient = class {
   history(query = {}) {
     return this.request("GET", "/api/history", query);
   }
+  /** 旧网关没有统计路由时返回 undefined，按客户端和路由分别记住缺失的能力。 */
+  async statistics(resource, query) {
+    return this.optionalRoute(resource, () => this.request("GET", `/api/${resource}/statistics`, query));
+  }
+  // 仅路由缺失允许降级。权限、业务 404、设备故障及超时都不能触发第二次现场操作。
+  async optionalRoute(key, call) {
+    if (this.missingRoutes.has(key)) return void 0;
+    try {
+      return await call();
+    } catch (error62) {
+      if (error62 instanceof GatewayError && (error62.status === 404 || error62.status === 405) && (error62.code === null || error62.code === "NOT_FOUND")) {
+        this.missingRoutes.add(key);
+        return void 0;
+      }
+      throw error62;
+    }
+  }
   /** 南向插件目录 */
   southboundPlugins() {
     return this.request("GET", "/api/plugins/southbound");
@@ -39176,7 +39084,9 @@ var GatewayClient = class {
   }
   /** 立即采集最新值（范围只能通过查询串传递，严禁携带请求体） */
   collectNow(query = {}) {
-    return this.request("POST", "/api/data-monitor/actions/collect-now", query);
+    return this.request("POST", "/api/data-monitor/actions/collect-now", query, {
+      timeoutMs: query.waitForCompletion ? Number(query.timeoutMilliseconds ?? 1e4) + 3e3 : void 0
+    });
   }
   /** 内存变量最新值 */
   memoryVariableLatest(query = {}) {
@@ -39238,9 +39148,37 @@ var GatewayClient = class {
   southboundNodeRuntimeStatus(nodeId) {
     return this.request("GET", `/api/southbound-nodes/${nodeId}/runtime-status`);
   }
+  /** 整节点改周期，节点版本和设备总数共同约束已确认的范围。 */
+  setNodeInterval(nodeId, version2, expectedDeviceCount, collectionIntervalMilliseconds) {
+    return this.request("POST", "/api/southbound-nodes/actions/batch", {}, { jsonBody: {
+      action: "SET_COLLECTION_INTERVAL",
+      nodeIds: [nodeId],
+      versions: { [nodeId]: version2 },
+      expectedDeviceCount,
+      collectionIntervalMilliseconds
+    } });
+  }
+  /** 复用测速模块的单事务写入接口，不启动测速。 */
+  setDeviceIntervals(southboundNodeId, logicalDeviceIds, deviceVersions, collectionIntervalMilliseconds) {
+    return this.request("POST", "/api/debug-tools/collection-benchmark/apply-interval", {}, {
+      jsonBody: { southboundNodeId, logicalDeviceIds, deviceVersions, collectionIntervalMilliseconds }
+    });
+  }
+  /** 限定为启用动作，停用和删除仍走各自的单项授权流程。 */
+  batchEnable(kind, ids, versions) {
+    const [resource, key] = {
+      node: ["southbound-nodes", "nodeIds"],
+      device: ["logical-devices", "deviceIds"],
+      point: ["points", "pointIds"],
+      application: ["northbound-applications", "applicationIds"]
+    }[kind];
+    return this.request("POST", `/api/${resource}/actions/batch`, {}, {
+      jsonBody: { action: kind === "point" ? "ENABLE" : "START", [key]: ids, versions }
+    });
+  }
   /** 测试南向节点候选连接 */
-  testSouthboundNodeConnection(body) {
-    return this.request("POST", "/api/southbound-nodes/actions/test-connection", {}, { jsonBody: body });
+  testSouthboundNodeConnection(body, timeoutMs) {
+    return this.request("POST", "/api/southbound-nodes/actions/test-connection", {}, { jsonBody: body, timeoutMs });
   }
   /** 查询逻辑设备列表 */
   logicalDevices(nodeId, query = {}) {
@@ -39326,11 +39264,20 @@ var GatewayClient = class {
   invertPointExpression(body) {
     return this.request("POST", "/api/points/actions/expression-invert", {}, { jsonBody: body });
   }
+  /** 使用网关保存的配置探测，旧版路由缺失时由调用方读取配置再测试。 */
+  testSavedConnection(kind, id2) {
+    const path = kind === "southboundNode" ? `/api/southbound-nodes/${id2}/actions/test-saved-connection` : `/api/northbound-applications/${id2}/actions/test-saved-endpoint`;
+    return this.optionalRoute(kind, () => this.request("POST", path, {}, { timeoutMs: 33e3 }));
+  }
+  /** 返回逐点结果。仅旧版网关缺少路由时返回 undefined。 */
+  testReadPoints(pointIds) {
+    return this.optionalRoute("testReadPoints", () => this.request("POST", "/api/points/actions/test-read", {}, { jsonBody: { pointIds }, timeoutMs: 33e3 }));
+  }
   /** 测试读取单个点位 */
   testReadPoint(pointId) {
-    return this.request("POST", `/api/points/${pointId}/actions/test-read`);
+    return this.request("POST", `/api/points/${pointId}/actions/test-read`, {}, { timeoutMs: 33e3 });
   }
-  /** 测试写入并真实回读单个点位 */
+  /** 测试写入单个点位 */
   testWritePoint(pointId, body) {
     return this.request("POST", `/api/points/${pointId}/actions/test-write`, {}, { jsonBody: body });
   }
@@ -39373,16 +39320,16 @@ var GatewayClient = class {
     );
   }
   /** 测试未保存的北向端点配置 */
-  testUnsavedNorthboundEndpoint(body) {
-    return this.request("POST", "/api/northbound-applications/actions/test-endpoint", {}, { jsonBody: body });
+  testUnsavedNorthboundEndpoint(body, timeoutMs = 13e3) {
+    return this.request("POST", "/api/northbound-applications/actions/test-endpoint", {}, { jsonBody: body, timeoutMs });
   }
   /** 测试已保存北向应用的端点配置 */
-  testNorthboundEndpoint(applicationId, body) {
+  testNorthboundEndpoint(applicationId, body, timeoutMs = 13e3) {
     return this.request(
       "POST",
       `/api/northbound-applications/${applicationId}/actions/test-endpoint`,
       {},
-      { jsonBody: body }
+      { jsonBody: body, timeoutMs }
     );
   }
   /** 查询全部可订阅逻辑设备选项 */
@@ -39437,20 +39384,20 @@ var GatewayClient = class {
     return this.request("GET", "/api/memory-variables", query);
   }
   /** 读取内存变量详情 */
-  getMemoryVariable(id) {
-    return this.request("GET", `/api/memory-variables/${id}`);
+  getMemoryVariable(id2) {
+    return this.request("GET", `/api/memory-variables/${id2}`);
   }
   /** 创建内存变量 */
   createMemoryVariable(body) {
     return this.request("POST", "/api/memory-variables", {}, { jsonBody: body });
   }
   /** 更新内存变量（`version` 必须放在查询串，body 为全量替换配置） */
-  updateMemoryVariable(id, version2, body) {
-    return this.request("PATCH", `/api/memory-variables/${id}`, { version: version2 }, { jsonBody: body });
+  updateMemoryVariable(id2, version2, body) {
+    return this.request("PATCH", `/api/memory-variables/${id2}`, { version: version2 }, { jsonBody: body });
   }
   /** 删除内存变量（`version` 通过查询串传递） */
-  deleteMemoryVariable(id, version2) {
-    return this.request("DELETE", `/api/memory-variables/${id}`, { version: version2 });
+  deleteMemoryVariable(id2, version2) {
+    return this.request("DELETE", `/api/memory-variables/${id2}`, { version: version2 });
   }
   /** 检查内存变量计算表达式 */
   checkMemoryVariableExpression(body) {
@@ -39467,6 +39414,14 @@ var GatewayClient = class {
   /** 原子创建字段映射模板聚合（模板、字段与值映射） */
   createMappingTemplateDefinition(body) {
     return this.request("POST", "/api/mapping-templates/definition", {}, { jsonBody: body });
+  }
+  /** 只更新模板基本信息与报文，保留原字段和值映射。 */
+  updateMappingTemplate(templateId, body) {
+    return this.request("PATCH", `/api/mapping-templates/${templateId}`, {}, { jsonBody: body });
+  }
+  /** 只替换目标字段的值映射，网关在事务内校验模板、字段与原有值映射版本。 */
+  replaceMappingFieldValues(templateId, fieldId, body) {
+    return this.request("PUT", `/api/mapping-templates/${templateId}/fields/${fieldId}/values`, {}, { jsonBody: body });
   }
   /** 原子更新字段映射模板聚合（模板、字段与值映射） */
   updateMappingTemplateDefinition(templateId, body) {
@@ -39509,7 +39464,9 @@ var GatewayClient = class {
   request(method, path, query = {}, options = {}) {
     const search = new URLSearchParams();
     for (const [key, value] of Object.entries(query)) {
-      if (value !== void 0 && value !== null) {
+      if (Array.isArray(value)) {
+        for (const id2 of value) search.append(key, String(id2));
+      } else if (value !== void 0 && value !== null) {
         search.set(key, String(value));
       }
     }
@@ -39683,16 +39640,14 @@ async function readData(response) {
     }
   }
   if (!response.ok) {
-    if (isJsonObject(json3) && typeof json3.title === "string") {
-      throw new GatewayError(
-        response.status,
-        typeof json3.code === "string" ? json3.code : null,
-        json3.title,
-        typeof json3.detail === "string" ? json3.detail : null,
-        typeof json3.traceId === "string" ? json3.traceId : null
-      );
-    }
-    throw new GatewayError(response.status, null, response.statusText || `HTTP ${response.status}`, null, null);
+    const problem = isJsonObject(json3) ? json3 : {};
+    throw new GatewayError(
+      response.status,
+      typeof problem.code === "string" ? problem.code : null,
+      typeof problem.title === "string" ? problem.title : response.statusText || `HTTP ${response.status}`,
+      typeof problem.detail === "string" ? problem.detail : null,
+      typeof problem.traceId === "string" ? problem.traceId : null
+    );
   }
   if (response.status === 204 && text.length === 0) {
     return null;
@@ -39701,6 +39656,116 @@ async function readData(response) {
     throw new GatewayError(response.status, "INVALID_RESPONSE", "\u7F51\u5173\u54CD\u5E94\u4E0E\u7EA6\u5B9A\u4E0D\u7B26", null, null);
   }
   return json3.data;
+}
+
+// src/shanghai-time.ts
+var SHANGHAI_TIME_ZONE = "Asia/Shanghai";
+var SHANGHAI_FORMATTER = new Intl.DateTimeFormat("en-CA", {
+  timeZone: SHANGHAI_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23"
+});
+var ISO_WITH_TZ_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/;
+var EXPLICIT_TZ_SUFFIX_RE = /(?:Z|z|[+-]\d{2}:?\d{2})$/;
+var NAIVE_SHANGHAI_RE = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T ](\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?)?$/;
+function trimSubMilliseconds(iso) {
+  return iso.replace(/\.(\d{3})\d+/, ".$1");
+}
+function isIsoWithTzString(value) {
+  return typeof value === "string" && ISO_WITH_TZ_RE.test(value);
+}
+function formatShanghaiDateTime(input2) {
+  const date5 = input2 instanceof Date ? input2 : new Date(trimSubMilliseconds(input2));
+  if (Number.isNaN(date5.getTime())) {
+    return typeof input2 === "string" ? input2 : "";
+  }
+  let year = "";
+  let month = "";
+  let day = "";
+  let hour = "";
+  let minute = "";
+  let second = "";
+  for (const part of SHANGHAI_FORMATTER.formatToParts(date5)) {
+    switch (part.type) {
+      case "year":
+        year = part.value;
+        break;
+      case "month":
+        month = part.value;
+        break;
+      case "day":
+        day = part.value;
+        break;
+      case "hour":
+        hour = part.value;
+        break;
+      case "minute":
+        minute = part.value;
+        break;
+      case "second":
+        second = part.value;
+        break;
+    }
+  }
+  return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
+}
+function parseShanghaiOrIsoToUtc(input2) {
+  const trimmed = input2.trim();
+  if (!trimmed) {
+    return input2;
+  }
+  if (EXPLICIT_TZ_SUFFIX_RE.test(trimmed)) {
+    const parsed = new Date(trimSubMilliseconds(trimmed));
+    return Number.isNaN(parsed.getTime()) ? input2 : parsed.toISOString();
+  }
+  const match = NAIVE_SHANGHAI_RE.exec(trimmed);
+  if (!match) {
+    return input2;
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hour = match[4] ? Number(match[4]) : 0;
+  const minute = match[5] ? Number(match[5]) : 0;
+  const second = match[6] ? Number(match[6]) : 0;
+  const ms = match[7] ? Number(match[7].slice(0, 3).padEnd(3, "0")) : 0;
+  if (month < 1 || month > 12 || day < 1 || day > 31 || hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 59) {
+    return input2;
+  }
+  const calendarCheck = new Date(Date.UTC(year, month - 1, day));
+  if (calendarCheck.getUTCFullYear() !== year || calendarCheck.getUTCMonth() !== month - 1 || calendarCheck.getUTCDate() !== day) {
+    return input2;
+  }
+  return new Date(Date.UTC(year, month - 1, day, hour - 8, minute, second, ms)).toISOString();
+}
+function normalizeToolTimestampsToShanghai(value) {
+  if (value instanceof Date) {
+    return formatShanghaiDateTime(value);
+  }
+  if (typeof value === "string") {
+    return ISO_WITH_TZ_RE.test(value) ? formatShanghaiDateTime(value) : value;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => normalizeToolTimestampsToShanghai(item));
+  }
+  if (value !== null && typeof value === "object") {
+    const obj = value;
+    const normalized = {};
+    for (const [key, entryValue] of Object.entries(obj)) {
+      const nextValue = normalizeToolTimestampsToShanghai(entryValue);
+      const shouldStripUtcSuffix = key.endsWith("Utc") && key.length > 3 && (entryValue === null || entryValue instanceof Date || isIsoWithTzString(entryValue));
+      const candidateKey = shouldStripUtcSuffix ? key.slice(0, -3) : key;
+      const targetKey = shouldStripUtcSuffix && !(candidateKey in obj) && !(candidateKey in normalized) ? candidateKey : key;
+      normalized[targetKey] = nextValue;
+    }
+    return normalized;
+  }
+  return value;
 }
 
 // src/tools/helpers.ts
@@ -39712,38 +39777,34 @@ var PluginConfigurationSchema = external_exports.object({
   schemaVersion: external_exports.number().int(),
   values: external_exports.record(external_exports.string(), external_exports.unknown())
 });
+async function prepareUpdate(id2, version2, input2, keys, load, readField = (row, key) => row[key]) {
+  const missing = keys.filter((key) => input2[key] === void 0);
+  if (version2 !== void 0 && !missing.length) return { version: version2, body: input2 };
+  const current = await load();
+  if (!current || current.id !== id2 || typeof current.version !== "number" || !Number.isSafeInteger(current.version) || current.version < 0) {
+    throw new Error("\u7F51\u5173\u8BE6\u60C5\u7F3A\u5C11\u6B63\u786E\u7684\u5BF9\u8C61\u6807\u8BC6\u6216\u7248\u672C\uFF0C\u5DF2\u53D6\u6D88\u66F4\u65B0");
+  }
+  if (version2 !== void 0 && version2 !== current.version) {
+    throw new GatewayError(409, "VERSION_CONFLICT", "\u914D\u7F6E\u7248\u672C\u5DF2\u53D8\u5316\uFF0C\u8BF7\u91CD\u65B0\u67E5\u8BE2\u540E\u786E\u8BA4", null, null);
+  }
+  const body = { ...input2 };
+  for (const key of missing) {
+    const value = readField(current, key);
+    if (value === void 0) throw new Error(`\u7F51\u5173\u8BE6\u60C5\u7F3A\u5C11 ${key}\uFF0C\u65E0\u6CD5\u5B89\u5168\u4FDD\u7559\u539F\u503C\uFF0C\u5DF2\u53D6\u6D88\u66F4\u65B0`);
+    body[key] = value;
+  }
+  return { version: current.version, body };
+}
 function compactToolResult(value) {
   if (value === null || value === void 0) {
     return { ok: true };
   }
   const normalized = normalizeToolTimestampsToShanghai(value);
-  const raw = JSON.stringify(normalized);
-  if (raw.length <= MAX_RESULT_JSON_CHARS) {
+  if (Array.isArray(normalized) || normalized && typeof normalized === "object" && ("items" in normalized && Array.isArray(normalized.items) || "targets" in normalized)) {
     return normalized;
   }
-  if (Array.isArray(normalized)) {
-    const sliced = normalized.slice(0, 30);
-    return {
-      items: sliced,
-      totalCount: normalized.length,
-      truncated: true,
-      note: `\u7ED3\u679C\u5171 ${normalized.length} \u9879\uFF0C\u4E3A\u4FDD\u62A4\u4E0A\u4E0B\u6587\u5DF2\u622A\u65AD\u4E3A\u524D ${sliced.length} \u9879\uFF0C\u8BF7\u7F29\u5C0F\u7B5B\u9009\u8303\u56F4\u6216\u5206\u9875\u67E5\u8BE2\u3002`
-    };
-  }
-  if (typeof normalized === "object") {
-    const obj = normalized;
-    if (Array.isArray(obj.items)) {
-      const sliced = obj.items.slice(0, 30);
-      return {
-        ...obj,
-        items: sliced,
-        returnedCount: sliced.length,
-        originalItemsInPage: obj.items.length,
-        truncated: true,
-        note: `\u5F53\u524D\u8FD4\u56DE\u6570\u636E\u8FC7\u5927\uFF0C\u5DF2\u4FDD\u7559\u524D ${sliced.length} \u6761\uFF1B\u8BF7\u4F7F\u7528\u5206\u9875\u6216\u5173\u952E\u8BCD\u7B5B\u9009\u83B7\u53D6\u5176\u4F59\u8BB0\u5F55\u3002`
-      };
-    }
-  }
+  const raw = JSON.stringify(normalized);
+  if (raw.length <= MAX_RESULT_JSON_CHARS) return normalized;
   return {
     truncated: true,
     preview: raw.slice(0, MAX_RESULT_JSON_CHARS),
@@ -39805,14 +39866,17 @@ async function runAuditedGatewayWrite(deps, context, params) {
   }
   try {
     const result = await resolved.call(params.call);
+    const failure2 = params.checkResult?.(result);
     await deps.onGatewayWrite?.({
       targetId: resolved.id,
       gatewayName: resolved.name,
       toolName: params.toolName,
       operation: params.action,
       summary: params.summary,
-      succeeded: true
+      succeeded: !failure2,
+      ...failure2 ? { reason: failure2.error } : {}
     });
+    if (failure2) return { ok: false, ...failure2, data: compactToolResult(result) };
     return { ok: true, gatewayName: resolved.name, data: compactToolResult(result) };
   } catch (error62) {
     const formatted = formatToolError(error62);
@@ -39829,7 +39893,8 @@ async function runAuditedGatewayWrite(deps, context, params) {
   }
 }
 function defineGatewayTool(config2) {
-  const parser = external_exports.object(config2.inputSchema);
+  const schema = external_exports.object(config2.inputSchema);
+  const parser = config2.validateExtraKeys ? schema.passthrough() : schema;
   return {
     name: config2.name,
     title: config2.title,
@@ -39837,35 +39902,534 @@ function defineGatewayTool(config2) {
     minScope: config2.minScope,
     annotations: config2.annotations,
     inputSchema: config2.inputSchema,
+    validateExtraKeys: config2.validateExtraKeys,
     ...config2.isHighRisk ? { isHighRisk: (raw) => config2.isHighRisk(parser.parse(raw)) } : {},
     ...config2.buildApprovalReason ? { buildApprovalReason: (raw) => config2.buildApprovalReason(parser.parse(raw)) } : {},
-    execute: (raw, context) => config2.execute(parser.parse(raw), context)
+    execute: async (raw, context) => {
+      if (!hasMcpScope(context.scope, config2.minScope)) {
+        return { ok: false, error: `\u6743\u9650\u4E0D\u8DB3\uFF1A${config2.title}\u9700\u8981 ${config2.minScope} \u6743\u9650` };
+      }
+      return config2.execute(parser.parse(raw), context);
+    }
+  };
+}
+
+// src/tools/scheduling.ts
+var intervalSchema = external_exports.number().int().min(1e3).max(864e5);
+var plugin = external_exports.object({ manifest: external_exports.object({ pluginId: external_exports.string(), capabilities: external_exports.array(external_exports.string()) }) });
+async function southboundCapabilities(client) {
+  const plugins = external_exports.array(plugin).parse(await client.southboundPlugins());
+  return new Map(plugins.map(({ manifest }) => [manifest.pluginId.toLowerCase(), manifest.capabilities]));
+}
+function schedule(capabilities, pluginId) {
+  const declared = pluginId && capabilities.get(pluginId.toLowerCase());
+  if (!declared) throw new Error(`\u65E0\u6CD5\u6838\u5B9E\u5357\u5411\u63D2\u4EF6 ${pluginId ?? ""} \u7684\u8C03\u5EA6\u80FD\u529B`);
+  const node2 = declared.includes("node-batch");
+  const event = declared.includes("event-driven");
+  if (node2 && event) throw new Error(`\u5357\u5411\u63D2\u4EF6 ${pluginId} \u540C\u65F6\u58F0\u660E\u8282\u70B9\u8F6E\u8BE2\u548C\u4E8B\u4EF6\u9A71\u52A8`);
+  if (!node2 && !event && !declared.includes("collection")) throw new Error(`\u5357\u5411\u63D2\u4EF6 ${pluginId} \u672A\u58F0\u660E\u91C7\u96C6\u80FD\u529B`);
+  return event ? "event-driven" : node2 ? "node-batch" : "device";
+}
+async function nodeSchedule(client, nodeId) {
+  const node2 = external_exports.object({
+    id: external_exports.literal(nodeId),
+    pluginConfiguration: external_exports.object({ pluginId: external_exports.string() })
+  }).parse(await client.getSouthboundNode(nodeId));
+  return schedule(await southboundCapabilities(client), node2.pluginConfiguration.pluginId);
+}
+function requireDevicePolling(mode) {
+  if (mode === "node-batch") throw new Error("\u91C7\u96C6\u5468\u671F\u7531\u8282\u70B9\u7EDF\u4E00\u7BA1\u7406\uFF0C\u4FEE\u6539\u4F1A\u5F71\u54CD\u5168\u90E8\u8BBE\u5907\uFF0C\u4E0D\u80FD\u53EA\u4E3A\u9009\u4E2D\u8BBE\u5907\u8BBE\u7F6E\u5468\u671F");
+  if (mode === "event-driven") throw new Error("\u4E8B\u4EF6\u9A71\u52A8\u63D2\u4EF6\u4E0D\u8BBE\u7F6E\u91C7\u96C6\u5468\u671F");
+}
+
+// src/tools/batch.ts
+var id = external_exports.number().int().positive();
+var count = external_exports.number().int().nonnegative();
+var targets = external_exports.array(external_exports.object({ id, version: count })).min(1).max(1e3).describe("\u4ECE\u914D\u7F6E\u5217\u8868\u9009\u53D6\u7684\u5BF9\u8C61 ID \u53CA\u5404\u81EA\u7248\u672C\uFF0C\u4E0D\u53EF\u91CD\u590D\u3002");
+var annotations = { readOnlyHint: false, destructiveHint: false, idempotentHint: false };
+function selection(items) {
+  const ids = items.map((item) => item.id);
+  if (new Set(ids).size !== ids.length) throw new Error("\u6279\u91CF\u64CD\u4F5C\u4E0D\u80FD\u5305\u542B\u91CD\u590D ID");
+  return { ids, versions: Object.fromEntries(items.map((item) => [item.id, item.version])) };
+}
+var batchResponse = external_exports.object({
+  items: external_exports.array(external_exports.object({ targetId: id, success: external_exports.boolean(), errorCode: external_exports.string().nullish(), errorMessage: external_exports.string().nullish() })),
+  successCount: count,
+  failureCount: count
+});
+function incomplete() {
+  return { code: "BATCH_RESULT_INCOMPLETE", error: "\u6279\u91CF\u54CD\u5E94\u4E0E\u8BF7\u6C42\u4E0D\u7B26\uFF0C\u8BF7\u5148\u56DE\u8BFB\u914D\u7F6E\u6838\u5BF9\u5B9E\u9645\u7ED3\u679C\uFF0C\u52FF\u76F4\u63A5\u91CD\u8BD5\u6574\u6279\u3002" };
+}
+function checkBatch(value, ids) {
+  const parsed = batchResponse.safeParse(value);
+  if (!parsed.success) return incomplete();
+  const { items, successCount, failureCount } = parsed.data;
+  const failures = items.filter((item) => !item.success);
+  if (items.length !== ids.length || items.some((item, i) => item.targetId !== ids[i]) || failureCount !== failures.length || successCount + failureCount !== items.length) return incomplete();
+  if (failureCount) {
+    const first = failures[0];
+    return {
+      code: first.errorCode || "BATCH_ACTION_FAILED",
+      error: `\u6210\u529F ${successCount} \u9879\uFF0C\u5931\u8D25 ${failureCount} \u9879\u3002#${first.targetId} ${first.errorMessage || "\u64CD\u4F5C\u5931\u8D25"}\uFF0C\u8BF7\u6838\u5BF9\u9010\u9879\u7ED3\u679C\u3002`
+    };
+  }
+}
+var subscriptionResponse = external_exports.object({
+  items: external_exports.array(external_exports.object({ logicalDeviceId: id, outcome: external_exports.enum(["created", "skipped", "failed"]) })).min(1),
+  createdCount: count,
+  skippedCount: count,
+  failedCount: count
+});
+function checkNodeSubscriptions(value) {
+  const parsed = subscriptionResponse.safeParse(value);
+  if (!parsed.success) return incomplete();
+  const { items, createdCount, skippedCount, failedCount } = parsed.data;
+  if (new Set(items.map((item) => item.logicalDeviceId)).size !== items.length || items.filter((i) => i.outcome === "created").length !== createdCount || items.filter((i) => i.outcome === "skipped").length !== skippedCount || items.filter((i) => i.outcome === "failed").length !== failedCount) return incomplete();
+  if (failedCount) return {
+    code: "SUBSCRIPTION_BATCH_FAILED",
+    error: `\u5DF2\u521B\u5EFA ${createdCount} \u9879\uFF0C\u8DF3\u8FC7 ${skippedCount} \u9879\uFF0C\u5931\u8D25 ${failedCount} \u9879\uFF0C\u8BF7\u6838\u5BF9\u5931\u8D25\u8BBE\u5907\u3002`
+  };
+}
+function collectionIntervalTool(deps) {
+  return defineGatewayTool({
+    name: "gateway_set_collection_interval",
+    title: "\u6279\u91CF\u8BBE\u7F6E\u91C7\u96C6\u5468\u671F",
+    description: "\u540C\u4E00\u8F6E\u8BE2\u8282\u70B9\u53EA\u6539\u91C7\u96C6\u5468\u671F\u3002\u6574\u8282\u70B9\u542B\u505C\u7528\u8BBE\u5907\uFF0C\u4F20 allDevices=true\u3001nodeVersion\u3001expectedDeviceCount\uFF1B\u9009\u5B9A\u8BBE\u5907\u53EA\u4F20 devices \u7248\u672C\u6E05\u5355\uFF0C\u53E6\u9700\u6D4B\u901F\u64CD\u4F5C\u6743\u9650\u3002\u4E24\u79CD\u6A21\u5F0F\u4E92\u65A5\uFF0C\u5148\u7528 gateway_query_southbound \u7684 compact \u5217\u8868\u6838\u5BF9\u3002",
+    minScope: "configure",
+    annotations,
+    inputSchema: {
+      target: targetSchema,
+      nodeId: id,
+      collectionIntervalMilliseconds: intervalSchema,
+      allDevices: external_exports.literal(true).optional(),
+      nodeVersion: count.optional(),
+      expectedDeviceCount: id.optional().describe("\u8282\u70B9\u5217\u8868\u7684 logicalDeviceCount\uFF0C\u542B\u505C\u7528\u8BBE\u5907"),
+      devices: targets.optional()
+    },
+    execute: ({ target, nodeId, allDevices, nodeVersion, expectedDeviceCount, devices, collectionIntervalMilliseconds }, context) => runAuditedGatewayWrite(deps, context, {
+      target,
+      requiredScope: "configure",
+      toolName: "gateway_set_collection_interval",
+      action: allDevices ? "node.setInterval" : "devices.setInterval",
+      summary: `\u8282\u70B9 #${nodeId} ${allDevices ? "\u5168\u90E8" : "\u9009\u4E2D"} ${expectedDeviceCount ?? devices?.length ?? 0} \u53F0\u8BBE\u5907\u91C7\u96C6\u5468\u671F\u8BBE\u4E3A ${collectionIntervalMilliseconds} \u6BEB\u79D2`,
+      call: async (client) => {
+        if (allDevices) {
+          if (devices || nodeVersion === void 0 || !expectedDeviceCount) {
+            throw new Error("\u6574\u8282\u70B9\u8BBE\u7F6E\u987B\u63D0\u4F9B nodeVersion \u548C expectedDeviceCount\uFF0C\u4E0D\u80FD\u540C\u65F6\u6307\u5B9A devices");
+          }
+          if (await nodeSchedule(client, nodeId) === "event-driven") throw new Error("\u4E8B\u4EF6\u9A71\u52A8\u63D2\u4EF6\u4E0D\u8BBE\u7F6E\u91C7\u96C6\u5468\u671F");
+          const result = await client.setNodeInterval(nodeId, nodeVersion, expectedDeviceCount, collectionIntervalMilliseconds);
+          if (!result || typeof result !== "object") return result;
+          return { ...result, nodeId, expectedDeviceCount, collectionIntervalMilliseconds };
+        }
+        if (!devices || nodeVersion !== void 0 || expectedDeviceCount !== void 0) {
+          throw new Error("\u6307\u5B9A\u8BBE\u5907\u65F6\u53EA\u4F20 devices \u6E05\u5355\uFF0C\u6574\u8282\u70B9\u8BBE\u7F6E\u987B\u663E\u5F0F\u4F20 allDevices=true");
+        }
+        const { ids, versions } = selection(devices);
+        requireDevicePolling(await nodeSchedule(client, nodeId));
+        return client.setDeviceIntervals(nodeId, ids, versions, collectionIntervalMilliseconds);
+      },
+      checkResult: (result) => {
+        if (allDevices) return checkBatch(result, [nodeId]);
+        const valid = external_exports.object({
+          southboundNodeId: external_exports.literal(nodeId),
+          updatedCount: external_exports.literal(devices?.length),
+          collectionIntervalMilliseconds: external_exports.literal(collectionIntervalMilliseconds)
+        }).safeParse(result);
+        if (!valid.success) return incomplete();
+      }
+    })
+  });
+}
+function batchEnableTool(deps) {
+  return defineGatewayTool({
+    name: "gateway_batch_enable",
+    title: "\u6279\u91CF\u542F\u7528\u914D\u7F6E\u5BF9\u8C61",
+    description: "\u6309\u914D\u7F6E\u5217\u8868\u4E2D\u7684 ID \u548C\u7248\u672C\u4E00\u6B21\u542F\u7528\u540C\u7C7B\u5357\u5411\u8282\u70B9\u3001\u903B\u8F91\u8BBE\u5907\u3001\u70B9\u4F4D\u6216\u5317\u5411\u5E94\u7528\u3002\u9010\u9879\u63D0\u4EA4\uFF0C\u5931\u8D25\u4E0D\u56DE\u6EDA\u5DF2\u6210\u529F\u9879\u3002\u4EC5\u652F\u6301\u542F\u7528\u3002",
+    minScope: "configure",
+    annotations,
+    inputSchema: {
+      target: targetSchema,
+      objectType: external_exports.enum(["node", "device", "point", "application"]),
+      items: targets,
+      action: external_exports.literal("start").optional()
+    },
+    execute: ({ target, objectType: objectType2, items }, context) => runAuditedGatewayWrite(deps, context, {
+      target,
+      requiredScope: "configure",
+      toolName: "gateway_batch_enable",
+      action: objectType2 + ".start",
+      summary: `\u6279\u91CF\u542F\u7528 ${items.length} \u4E2A${{ node: "\u5357\u5411\u8282\u70B9", device: "\u903B\u8F91\u8BBE\u5907", point: "\u70B9\u4F4D", application: "\u5317\u5411\u5E94\u7528" }[objectType2]}`,
+      call: (client) => {
+        const { ids, versions } = selection(items);
+        return client.batchEnable(objectType2, ids, versions);
+      },
+      checkResult: (result) => checkBatch(result, items.map((item) => item.id))
+    })
+  });
+}
+
+// src/tools/probe.ts
+var probeSchema = {
+  target: targetSchema,
+  probeTarget: external_exports.enum(["southboundNode", "northboundEndpoint", "pointTestRead"]),
+  nodeId: external_exports.number().int().positive().optional().describe("\u6309\u5DF2\u4FDD\u5B58\u7684\u8282\u70B9\u914D\u7F6E\u63A2\u6D4B\uFF0C\u4E0E\u5019\u9009\u914D\u7F6E\u4E8C\u9009\u4E00"),
+  applicationId: external_exports.number().int().positive().optional().describe("\u6D4B\u8BD5\u5DF2\u4FDD\u5B58\u5317\u5411\u5E94\u7528\uFF0C\u53EF\u9644\u5019\u9009\u914D\u7F6E"),
+  pointId: external_exports.number().int().positive().optional(),
+  pointIds: external_exports.array(external_exports.number().int().positive()).min(1).max(100).optional().describe("\u6279\u91CF\u4E3B\u52A8\u8BD5\u8BFB\uFF0C\u6309\u8F93\u5165\u987A\u5E8F\u9010\u70B9\u62A5\u544A"),
+  pluginConfiguration: PluginConfigurationSchema.optional(),
+  timeoutMilliseconds: external_exports.number().int().positive().optional(),
+  retryCount: external_exports.number().int().min(0).optional(),
+  retryDelayMilliseconds: external_exports.number().int().min(0).optional()
+};
+var pointResult = external_exports.object({ pointId: external_exports.number(), success: external_exports.boolean() }).passthrough();
+var connectionResult = external_exports.object({
+  isSuccess: external_exports.boolean().optional(),
+  success: external_exports.boolean().optional(),
+  stage: external_exports.string().optional(),
+  errorCode: external_exports.string().nullish(),
+  errorMessage: external_exports.string().nullish(),
+  error: external_exports.string().nullish()
+}).passthrough();
+async function testPoints(client, pointId, pointIds) {
+  if (!!pointId === !!pointIds) throw new Error("\u8BD5\u8BFB\u5FC5\u987B\u6307\u5B9A pointId \u6216 pointIds\uFF0C\u4E0D\u80FD\u540C\u65F6\u4F20\u5165");
+  const ids = pointIds ?? [pointId];
+  if (new Set(ids).size !== ids.length) throw new Error("pointIds \u4E0D\u80FD\u91CD\u590D");
+  const batch = pointIds ? await client.testReadPoints(ids) : void 0;
+  const items = [];
+  if (batch !== void 0) {
+    items.push(...external_exports.array(pointResult).parse(batch));
+  } else {
+    for (const id2 of ids) {
+      try {
+        items.push(pointResult.parse(await client.testReadPoint(id2)));
+      } catch (error62) {
+        if (!pointIds || !(error62 instanceof GatewayError) || ![404, 409, 422].includes(error62.status ?? 0)) throw error62;
+        items.push({ pointId: id2, success: false, errorCode: error62.code, error: error62.message });
+      }
+    }
+  }
+  if (items.length !== ids.length || items.some((item, i) => item.pointId !== ids[i])) {
+    throw new Error("\u8BD5\u8BFB\u7ED3\u679C\u4E0D\u5B8C\u6574\u6216\u987A\u5E8F\u4E0E\u8BF7\u6C42\u4E0D\u4E00\u81F4");
+  }
+  const failure2 = items.find((item) => !item.success);
+  return {
+    stage: "pointRead",
+    success: !failure2,
+    ...pointIds ? {
+      mode: batch === void 0 ? "individual" : "batch",
+      items,
+      failedCount: items.filter((item) => !item.success).length,
+      errorCode: failure2?.errorCode,
+      error: failure2?.error
+    } : items[0]
+  };
+}
+async function probe(client, input2) {
+  const { probeTarget, applicationId, nodeId, pointId, pointIds } = input2;
+  const overrides = input2.timeoutMilliseconds || input2.retryCount !== void 0 || input2.retryDelayMilliseconds !== void 0;
+  if (probeTarget === "pointTestRead") {
+    if (nodeId || applicationId || input2.pluginConfiguration || overrides)
+      throw new Error("\u70B9\u4F4D\u8BD5\u8BFB\u53EA\u63A5\u53D7 pointId \u6216 pointIds\uFF0C\u901A\u4FE1\u53C2\u6570\u6CBF\u7528\u8282\u70B9\u914D\u7F6E");
+    return testPoints(client, pointId, pointIds);
+  }
+  const north = probeTarget === "northboundEndpoint";
+  if (pointId || pointIds || (north ? nodeId : applicationId)) throw new Error("\u63A2\u6D4B\u5BF9\u8C61\u4E0E\u63D0\u4F9B\u7684 ID \u4E0D\u5339\u914D");
+  if (north && overrides) throw new Error("\u5317\u5411\u8FDE\u63A5\u65F6\u9650\u7531\u63D2\u4EF6\u914D\u7F6E\u6307\u5B9A");
+  const id2 = north ? applicationId : nodeId;
+  let configuration = input2.pluginConfiguration;
+  let options = input2;
+  let result;
+  if (!north && nodeId && configuration) throw new Error("nodeId \u4E0E\u5019\u9009\u914D\u7F6E\u4E0D\u80FD\u540C\u65F6\u4F20\u5165");
+  if (id2 && !configuration) {
+    if (overrides)
+      throw new Error("\u6309 ID \u6D4B\u8BD5\u4F7F\u7528\u5DF2\u4FDD\u5B58\u7684\u8FDE\u63A5\u53C2\u6570\uFF0C\u4FEE\u6539\u8D85\u65F6\u6216\u91CD\u8BD5\u8BF7\u63D0\u4F9B\u5019\u9009\u914D\u7F6E");
+    result = await client.testSavedConnection(probeTarget, id2);
+    if (result === void 0) {
+      const saved = external_exports.object({
+        pluginConfiguration: PluginConfigurationSchema,
+        timeoutMilliseconds: external_exports.number().optional(),
+        retryCount: external_exports.number().optional(),
+        retryDelayMilliseconds: external_exports.number().optional()
+      }).parse(await (north ? client.getNorthboundApplication(id2) : client.getSouthboundNode(id2)));
+      configuration = saved.pluginConfiguration;
+      options = { ...input2, ...saved };
+    }
+  }
+  if (result === void 0) {
+    if (!configuration) throw new Error("\u8BF7\u63D0\u4F9B\u5DF2\u4FDD\u5B58\u7684\u5BF9\u8C61 ID \u6216 pluginConfiguration");
+    if (north) {
+      const timeout = Math.min(3e4, Number(configuration.values.connectTimeoutSeconds) * 1e3 || 1e4) + 3e3;
+      const body = { pluginConfiguration: configuration };
+      result = applicationId ? await client.testNorthboundEndpoint(applicationId, body, timeout) : await client.testUnsavedNorthboundEndpoint(body, timeout);
+    } else {
+      const { timeoutMilliseconds = 5e3, retryCount = 3, retryDelayMilliseconds = 1e3 } = options;
+      const timeout = Math.min(3e4, timeoutMilliseconds * (1 + retryCount) + retryDelayMilliseconds * retryCount);
+      result = await client.testSouthboundNodeConnection({
+        pluginConfiguration: configuration,
+        timeoutMilliseconds,
+        retryCount,
+        retryDelayMilliseconds
+      }, timeout + 3e3);
+    }
+  }
+  const parsed = connectionResult.parse(result);
+  const success2 = north ? parsed.isSuccess : parsed.success;
+  if (success2 === void 0) throw new Error("\u7F51\u5173\u672A\u8FD4\u56DE\u8FDE\u63A5\u6D4B\u8BD5\u7ED3\u8BBA");
+  const stage = north ? "mqttHandshake" : configuration?.pluginId === "modbusTcp" ? "tcp" : "connection";
+  return { ...parsed, stage: parsed.stage ?? stage, success: success2 };
+}
+function probeFailure(value) {
+  const result = connectionResult.parse(value);
+  if (!result.success) return {
+    code: result.errorCode || "PROBE_FAILED",
+    error: result.error || result.errorMessage || "\u63A2\u6D4B\u672A\u6210\u529F\uFF0C\u8BF7\u67E5\u770B\u5206\u9879\u7ED3\u679C"
+  };
+}
+
+// src/tools/inspection.ts
+var detailSchema = external_exports.enum(["summary", "exceptions", "detail"]);
+var pageDetailSchema = detailSchema.default("detail").describe("\u5217\u8868\u9ED8\u8BA4\u5B8C\u6574\u660E\u7EC6\uFF0Csummary \u548C exceptions \u4EC5\u7EDF\u8BA1\u6216\u7B5B\u9009\u672C\u9875");
+var configPageDetailSchema = external_exports.enum(["detail", "summary", "exceptions", "compact"]).default("detail").describe("\u5217\u8868\u9ED8\u8BA4\u5B8C\u6574\u660E\u7EC6\uFF0Ccompact \u53EA\u4FDD\u7559\u672C\u9875\u6807\u8BC6\u3001\u540D\u79F0\u3001\u7248\u672C\u3001\u542F\u7528\u72B6\u6001\u548C\u914D\u7F6E\u6458\u8981\uFF0C\u9002\u5408\u6279\u91CF\u64CD\u4F5C\u524D\u540E\u6838\u5BF9");
+var inspectionSchema = {
+  target: targetSchema,
+  nodeId: external_exports.number().int().positive().optional(),
+  logicalDeviceIds: external_exports.array(external_exports.number().int().positive()).min(1).optional().describe("\u4EC5\u68C0\u67E5\u8FD9\u4E9B\u903B\u8F91\u8BBE\u5907\uFF0C\u7701\u7565\u5219\u68C0\u67E5\u6240\u9009\u8303\u56F4\u5168\u90E8\u8BBE\u5907"),
+  range: external_exports.enum(["1h", "24h", "7d"]).optional().describe("\u76F8\u5BF9\u5F53\u524D\u65F6\u95F4\uFF0C\u4E0E from\u3001to \u4E8C\u9009\u4E00"),
+  from: external_exports.string().optional().describe("\u5317\u4EAC\u65F6\u95F4\u8D77\u70B9\uFF0C\u4E0E to \u6210\u5BF9\u63D0\u4F9B"),
+  to: external_exports.string().optional().describe("\u5317\u4EAC\u65F6\u95F4\u7EC8\u70B9\uFF0C\u8DE8\u5EA6\u6700\u591A 30 \u5929"),
+  detail: detailSchema.default("summary").describe("summary \u6C47\u603B\uFF0Cexceptions \u9644\u5F02\u5E38\u8BBE\u5907\uFF0Cdetail \u9644\u5168\u90E8\u8BBE\u5907")
+};
+function timeWindow(args, defaultHours) {
+  if (args.from !== void 0 || args.to !== void 0) {
+    if (!args.from || !args.to || args.range) throw new Error("\u8BF7\u63D0\u4F9B\u5B8C\u6574\u7684 from\u3001to \u65F6\u95F4\u8303\u56F4\uFF0C\u4E0D\u80FD\u4E0E range \u540C\u7528");
+    const fromUtc = parseShanghaiOrIsoToUtc(args.from);
+    const toUtc = parseShanghaiOrIsoToUtc(args.to);
+    const duration3 = Date.parse(toUtc) - Date.parse(fromUtc);
+    if (!fromUtc.endsWith("Z") || !toUtc.endsWith("Z") || !(duration3 > 0 && duration3 <= 30 * 864e5)) {
+      throw new Error("\u65F6\u95F4\u533A\u95F4\u65E0\u6548\uFF0C\u622A\u6B62\u65F6\u95F4\u5FC5\u987B\u665A\u4E8E\u8D77\u59CB\u65F6\u95F4\u4E14\u8DE8\u5EA6\u4E0D\u8D85\u8FC7 30 \u5929");
+    }
+    return { fromUtc, toUtc };
+  }
+  const hours = args.range ? { "1h": 1, "24h": 24, "7d": 168 }[args.range] : defaultHours;
+  const now = Date.now();
+  return { fromUtc: new Date(now - hours * 36e5).toISOString(), toUtc: new Date(now).toISOString() };
+}
+async function mapLimited(items, read) {
+  const output2 = [];
+  let index = 0;
+  async function worker() {
+    while (index < items.length) {
+      const i = index++;
+      try {
+        output2[i] = await read(items[i]);
+      } catch (error62) {
+        index = items.length;
+        throw error62;
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(4, items.length) }, worker));
+  return output2;
+}
+var count2 = external_exports.number().int().nonnegative();
+async function batchStatistics(ids, read, schema, key) {
+  const result = /* @__PURE__ */ new Map();
+  for (let i = 0; i < ids.length; i += 100) {
+    const group = ids.slice(i, i + 100);
+    const response = await read(group);
+    if (response === void 0 && !i) return void 0;
+    const expected = new Set(group);
+    for (const row of external_exports.array(schema).parse(response)) {
+      const id2 = key(row);
+      if (!expected.delete(id2)) throw new Error("\u6279\u91CF\u7EDF\u8BA1\u4E0D\u5B8C\u6574\uFF0C\u8FD4\u56DE\u4E86\u91CD\u590D\u6216\u672A\u8BF7\u6C42\u7684\u5BF9\u8C61");
+      result.set(id2, row);
+    }
+    if (expected.size) throw new Error("\u6279\u91CF\u7EDF\u8BA1\u4E0D\u5B8C\u6574\uFF0C\u7F3A\u5C11\u8BF7\u6C42\u7684\u5BF9\u8C61");
+  }
+  return result;
+}
+var pageSchema = external_exports.object({
+  items: external_exports.array(external_exports.unknown()),
+  total: external_exports.number().int().nonnegative().optional(),
+  totalElements: external_exports.number().int().nonnegative().optional(),
+  page: external_exports.number().optional(),
+  truncated: external_exports.boolean().optional()
+});
+async function allRows(read, schema, id2) {
+  const rows = [];
+  await forEachRow(read, schema, id2, (row) => rows.push(row));
+  return rows;
+}
+async function forEachRow(read, schema, id2, visit2) {
+  const ids = /* @__PURE__ */ new Set();
+  let total;
+  for (let page = 1; ; page++) {
+    const response = pageSchema.parse(await read(page, 200));
+    const expected = response.total ?? response.totalElements;
+    total ??= expected;
+    if (total === void 0 || expected !== total || response.truncated || response.page !== void 0 && response.page !== page) {
+      throw new Error("\u5206\u9875\u7ED3\u679C\u4E0D\u5B8C\u6574\uFF0C\u9875\u7801\u6216\u603B\u6570\u53D1\u751F\u53D8\u5316\uFF0C\u8BF7\u91CD\u65B0\u67E5\u8BE2");
+    }
+    for (const item of response.items) {
+      const row = schema.parse(item);
+      const key = id2(row);
+      if (ids.has(key)) throw new Error("\u5206\u9875\u7ED3\u679C\u4E0D\u5B8C\u6574\uFF0C\u8BB0\u5F55\u91CD\u590D\u6216\u7F3A\u5931\uFF0C\u8BF7\u91CD\u65B0\u67E5\u8BE2");
+      ids.add(key);
+      visit2(row);
+    }
+    if (ids.size > total || !response.items.length && ids.size < total) {
+      throw new Error("\u5206\u9875\u7ED3\u679C\u4E0D\u5B8C\u6574\uFF0C\u8BB0\u5F55\u91CD\u590D\u6216\u7F3A\u5931\uFF0C\u8BF7\u91CD\u65B0\u67E5\u8BE2");
+    }
+    if (ids.size === total) return;
+  }
+}
+var reportedInterval = external_exports.number().nullish().catch(null);
+var nodeSchema = external_exports.object({
+  id: external_exports.number(),
+  name: external_exports.string(),
+  isEnabled: external_exports.boolean(),
+  collectionIntervalMilliseconds: reportedInterval,
+  runtimeStatus: external_exports.string().nullish(),
+  connectionStatus: external_exports.string().nullish(),
+  lastError: external_exports.string().nullish(),
+  pluginConfiguration: external_exports.object({ pluginId: external_exports.string() }).nullish()
+});
+var deviceSchema = external_exports.object({
+  id: external_exports.number(),
+  name: external_exports.string(),
+  version: external_exports.number().optional(),
+  isEnabled: external_exports.boolean(),
+  southboundNodeId: external_exports.number(),
+  collectionIntervalMilliseconds: reportedInterval,
+  effectiveCollectionIntervalMilliseconds: reportedInterval,
+  pointCount: external_exports.number(),
+  successCount: external_exports.number(),
+  failureCount: external_exports.number(),
+  missedCount: external_exports.number()
+});
+async function inventory(client, args) {
+  const allNodes = await allRows((page, pageSize) => client.southboundNodes({ page, pageSize }), nodeSchema, (n) => n.id);
+  const nodes = allNodes.filter((n) => !args.nodeId || n.id === args.nodeId);
+  if (args.nodeId && !nodes.length) throw new Error("\u6307\u5B9A\u7684\u5357\u5411\u8282\u70B9\u4E0D\u5B58\u5728");
+  const selected = new Set(args.logicalDeviceIds);
+  const groups = await mapLimited(nodes, async (node2) => {
+    const devices2 = await allRows((page, pageSize) => client.logicalDevices(node2.id, { page, pageSize }), deviceSchema, (d) => d.id);
+    if (devices2.some((d) => d.southboundNodeId !== node2.id)) throw new Error("\u8BBE\u5907\u6E05\u5355\u4E0E\u6240\u5C5E\u8282\u70B9\u4E0D\u7B26\uFF0C\u8BF7\u91CD\u65B0\u67E5\u8BE2");
+    return devices2.filter((d) => !selected.size || selected.has(d.id)).map((d) => ({ ...d, node: node2 }));
+  });
+  const devices = groups.flat();
+  if (selected.size && devices.length !== selected.size) throw new Error("\u6307\u5B9A\u7684\u903B\u8F91\u8BBE\u5907\u4E0D\u5B58\u5728\u6216\u4E0D\u5C5E\u4E8E\u6240\u9009\u8282\u70B9");
+  const nodeIds = new Set(devices.map((d) => d.node.id));
+  return { nodes: selected.size ? nodes.filter((n) => nodeIds.has(n.id)) : nodes, devices };
+}
+function countBy(keys) {
+  const counts = /* @__PURE__ */ new Map();
+  for (const key of keys) counts.set(key, (counts.get(key) ?? 0) + 1);
+  return Object.fromEntries(counts);
+}
+var compactFields = [
+  "id",
+  "name",
+  "version",
+  "isEnabled",
+  "logicalDeviceCount",
+  "southboundNodeId",
+  "logicalDeviceId",
+  "collectionIntervalMilliseconds",
+  "effectiveCollectionIntervalMilliseconds",
+  "pointCount",
+  "readEnabled",
+  "writeEnabled",
+  "address",
+  "deviceName",
+  "northboundApplicationId",
+  "mappingTemplateId",
+  "mappingTemplateName",
+  "southboundNodeName",
+  "logicalDeviceName",
+  "fieldCount"
+];
+function pageView(value, detail) {
+  if (detail === "detail") return value;
+  const page = Array.isArray(value) ? { items: value } : value;
+  if (!Array.isArray(page?.items)) return value;
+  const rows = page.items;
+  if (detail === "compact") {
+    const items = rows.map((row) => {
+      const item = {};
+      for (const key of compactFields) if (key in row) item[key] = row[key];
+      const pluginId = row.pluginConfiguration?.pluginId;
+      if (pluginId) item.pluginId = pluginId;
+      return item;
+    });
+    return { ...page, scope: "page", items };
+  }
+  const exceptions = rows.filter((row) => {
+    if (row.isEnabled === false || row.readEnabled === false) return false;
+    if (["failed", "failure", "rejected", "timedout", "cancelled"].includes(String(row.status ?? row.result).toLowerCase())) return true;
+    if (row.connectionStatus && ["DISCONNECTED", "FAILED", "CONNECTION_FAILED"].includes(String(row.connectionStatus))) return true;
+    if (Number(row.warningCount) > 0 || Number(row.errorCount) > 0) return true;
+    return row.quality && String(row.quality).toUpperCase() !== "GOOD" || row.errorCode || row.lastError || row.succeeded === false || ["warning", "error", "critical"].includes(String(row.level).toLowerCase()) || row.errors && Object.keys(row.errors).length || row.variableErrors && Object.keys(row.variableErrors).length || Number(row.failureCount) > 0 || Number(row.missedCount) > 0;
+  });
+  const { total, page: pageNumber, pageSize, size, totalElements, totalPages, nextCursor, scanLimitReached, skippedInvalidLines } = page;
+  return {
+    scope: "page",
+    total,
+    page: pageNumber,
+    pageSize,
+    size,
+    totalElements,
+    totalPages,
+    nextCursor,
+    scanLimitReached,
+    skippedInvalidLines,
+    inspected: rows.length,
+    exceptionCount: exceptions.length,
+    counts: countBy(rows.map((r) => {
+      if (r.isEnabled === false) return "disabled";
+      if (r.readEnabled === false) return "writeOnly";
+      if (r.errors) return Object.keys(r.errors).length ? "failed" : "success";
+      return String(r.quality ?? r.level ?? r.runtimeStatus ?? r.status ?? r.result ?? "other");
+    })),
+    ...detail === "exceptions" ? { items: exceptions } : {}
   };
 }
 
 // src/tools/diagnostic.ts
-var LOG_TIME_QUERY_KEYS = /* @__PURE__ */ new Set([
-  "from",
-  "to",
-  "fromUtc",
-  "toUtc",
-  "startTime",
-  "endTime",
-  "startTimeUtc",
-  "endTimeUtc",
-  "since",
-  "until"
-]);
-function normalizeLogTimeQuery(query) {
-  if (!query) {
-    return {};
-  }
+var fileLogKeys = ["kind", "targetId", "minimumLevel", "direction", "keyword", "traceId", "commandId", "limit"];
+var pageKeys = ["page", "pageSize"];
+var logKeys = {
+  diagnostic: [...fileLogKeys, "cursor"],
+  object: fileLogKeys,
+  backend: [...pageKeys, "level", "category", "keyword", "traceId", "targetKind", "targetId", "logicalDeviceId"],
+  command: [...pageKeys, "targetType", "targetId", "status", "commandId", "correlationId", "targetName", "operation", "keyword"],
+  operation: [...pageKeys, "username", "source", "action", "targetType", "result", "traceId"],
+  backendStats: ["utcOffsetMinutes"]
+};
+function normalizeLogQuery(logType, query = {}) {
   const normalized = {};
   for (const [key, value] of Object.entries(query)) {
-    normalized[key] = LOG_TIME_QUERY_KEYS.has(key) && typeof value === "string" ? parseShanghaiOrIsoToUtc(value) : value;
+    const time3 = ["from", "fromUtc", "startTime", "startTimeUtc", "since"].includes(key) ? "fromUtc" : ["to", "toUtc", "endTime", "endTimeUtc", "until"].includes(key) ? "toUtc" : null;
+    if (time3 && logType !== "backendStats") {
+      const iso = typeof value === "string" ? parseShanghaiOrIsoToUtc(value) : "";
+      if (!iso.endsWith("Z") || !Number.isFinite(Date.parse(iso))) throw new Error(`${key} \u65F6\u95F4\u65E0\u6548`);
+      if (normalized[time3] !== void 0 && normalized[time3] !== iso) throw new Error(`${time3} \u65F6\u95F4\u6761\u4EF6\u51B2\u7A81`);
+      normalized[time3] = iso;
+    } else {
+      if (!logKeys[logType].includes(key)) {
+        throw new Error(`${logType} \u4E0D\u652F\u6301 ${key}\uFF0C\u53EF\u7528\u7B5B\u9009\u9879\u4E3A ${logKeys[logType].join("\u3001")}`);
+      }
+      normalized[key] = value;
+    }
   }
+  if (normalized.fromUtc && normalized.toUtc && normalized.fromUtc > normalized.toUtc) throw new Error("\u65E5\u5FD7\u8D77\u70B9\u4E0D\u80FD\u665A\u4E8E\u7EC8\u70B9");
+  if ((logType === "diagnostic" || logType === "object") && (query.kind === void 0 || !query.targetId))
+    throw new Error("\u901A\u4FE1\u548C\u5BF9\u8C61\u65E5\u5FD7\u5FC5\u987B\u6307\u5B9A kind \u548C targetId");
+  if (logType === "backendStats") normalized.utcOffsetMinutes ??= 480;
   return normalized;
 }
+var memoryItem = external_exports.object({ id: external_exports.number(), quality: external_exports.string() }).passthrough();
 function createDiagnosticToolDefinitions(deps) {
   return [
     defineGatewayTool({
@@ -39877,8 +40441,8 @@ function createDiagnosticToolDefinitions(deps) {
       inputSchema: {},
       execute: async () => {
         try {
-          const targets = deps.resolver.listTargets ? await deps.resolver.listTargets() : [];
-          return compactToolResult({ targets });
+          const targets2 = deps.resolver.listTargets ? await deps.resolver.listTargets() : [];
+          return compactToolResult({ targets: targets2 });
         } catch (error62) {
           return formatToolError(error62);
         }
@@ -39894,9 +40458,11 @@ function createDiagnosticToolDefinitions(deps) {
         target: targetSchema,
         resource: external_exports.enum(["systemStatus", "hardware", "networkTraffic", "southboundPlugins", "northboundPlugins"]),
         range: external_exports.enum(["24h", "30d"]).optional().describe("resource=networkTraffic \u65F6\u53EF\u9009\u65F6\u95F4\u8303\u56F4"),
+        pluginId: external_exports.string().min(1).optional().describe("\u4EC5\u8FD4\u56DE\u8BE5\u63D2\u4EF6\u7684\u914D\u7F6E\u7ED3\u6784"),
+        detail: external_exports.enum(["detail", "summary"]).optional().describe("\u63D2\u4EF6\u7B80\u8868\u7701\u7565\u914D\u7F6E Schema"),
         interfaceName: external_exports.string().optional().describe("resource=networkTraffic \u65F6\u53EF\u9009\u7F51\u5361\u540D")
       },
-      execute: ({ target, resource, range, interfaceName }) => runGatewayRead(deps, target, (client) => {
+      execute: ({ target, resource, range, interfaceName, pluginId, detail }) => runGatewayRead(deps, target, (client) => {
         switch (resource) {
           case "systemStatus":
             return client.systemStatus();
@@ -39905,21 +40471,25 @@ function createDiagnosticToolDefinitions(deps) {
           case "networkTraffic":
             return client.networkTraffic({ range, interfaceName });
           case "southboundPlugins":
-            return client.southboundPlugins();
-          case "northboundPlugins":
-            return client.northboundPlugins();
+          case "northboundPlugins": {
+            const plugins = resource === "southboundPlugins" ? client.southboundPlugins() : client.northboundPlugins();
+            if (!pluginId && detail !== "summary") return plugins;
+            const manifest = external_exports.object({ pluginId: external_exports.string() }).passthrough();
+            return plugins.then((value) => external_exports.array(external_exports.object({ manifest }).passthrough()).parse(value).filter((item) => !pluginId || item.manifest.pluginId === pluginId).map((item) => detail === "summary" ? item.manifest : item));
+          }
         }
       })
     }),
     defineGatewayTool({
       name: "gateway_query_monitor_values",
-      title: "\u67E5\u8BE2\u76D1\u63A7\u503C\u6216\u89E6\u53D1\u91C7\u96C6",
-      description: "\u67E5\u8BE2\u7F51\u5173\u6700\u65B0\u70B9\u4F4D\u76D1\u63A7\u503C\u3001\u5185\u5B58\u53D8\u91CF\u6700\u65B0\u503C\uFF0C\u6216\u89E6\u53D1\u4E00\u6B21\u7ACB\u5373\u91C7\u96C6\uFF08collectNow\uFF09\u3002\u652F\u6301\u6309\u8282\u70B9/\u8BBE\u5907/\u8D28\u91CF/\u5173\u952E\u5B57\u7B5B\u9009\u3002",
+      title: "\u67E5\u8BE2\u76D1\u63A7\u503C",
+      description: "\u8BFB\u53D6\u6700\u65B0\u70B9\u4F4D\u76D1\u63A7\u503C\u6216\u5185\u5B58\u53D8\u91CF\u7F13\u5B58\u3002\u652F\u6301\u6309\u8282\u70B9/\u8BBE\u5907/\u8D28\u91CF/\u5173\u952E\u5B57\u7B5B\u9009\u3002",
       minScope: "readOnly",
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
       inputSchema: {
         target: targetSchema,
-        action: external_exports.enum(["latestPoints", "latestMemoryVariables", "collectNow"]),
+        detail: pageDetailSchema,
+        action: external_exports.enum(["latestPoints", "latestMemoryVariables"]),
         nodeId: external_exports.number().int().positive().optional(),
         logicalDeviceId: external_exports.number().int().positive().optional(),
         quality: external_exports.enum(["GOOD", "BAD", "UNKNOWN"]).optional(),
@@ -39927,15 +40497,23 @@ function createDiagnosticToolDefinitions(deps) {
         page: external_exports.number().int().min(1).default(1),
         pageSize: external_exports.number().int().min(1).max(200).default(50)
       },
-      execute: ({ target, action, nodeId, logicalDeviceId, quality, keyword, page, pageSize }) => runGatewayRead(deps, target, (client) => {
-        if (action === "collectNow") {
-          return client.collectNow({ nodeId, logicalDeviceId });
-        }
+      execute: ({ target, detail, action, nodeId, logicalDeviceId, quality, keyword, page, pageSize }) => runGatewayRead(deps, target, async (client) => {
         if (action === "latestMemoryVariables") {
-          return client.memoryVariableLatest({ nodeId, logicalDeviceId, keyword, page, pageSize });
+          const filter = { nodeId, logicalDeviceId, keyword };
+          const result = await client.memoryVariableLatest({ ...filter, page, pageSize, quality });
+          if (!quality || result?.appliedQuality === quality) return result;
+          const first = external_exports.object({ items: external_exports.array(external_exports.unknown()), total: external_exports.number() }).parse(result);
+          const reuse = page === 1 && (pageSize === 200 || first.items.length === first.total);
+          const rows = await allRows(
+            (n, size) => n === 1 && reuse ? Promise.resolve(result) : client.memoryVariableLatest({ ...filter, page: n, pageSize: size }),
+            memoryItem,
+            (row) => row.id
+          );
+          const matched = rows.filter((row) => row.quality.toUpperCase() === quality);
+          return { page, pageSize, total: matched.length, items: matched.slice((page - 1) * pageSize, page * pageSize) };
         }
         return client.latestValues({ nodeId, logicalDeviceId, quality, keyword, page, pageSize });
-      })
+      }).then((result) => pageView(result, detail))
     }),
     defineGatewayTool({
       name: "gateway_query_history",
@@ -39945,6 +40523,7 @@ function createDiagnosticToolDefinitions(deps) {
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
       inputSchema: {
         target: targetSchema,
+        detail: pageDetailSchema,
         action: external_exports.enum(["groups", "records"]),
         logicalDeviceId: external_exports.number().int().positive().optional(),
         from: external_exports.string().optional().describe("\u8D77\u59CB\u65F6\u95F4\uFF08\u4E0A\u6D77\u65F6\u95F4\uFF0C\u5982 `2026-11-30 08:00:00`\uFF09"),
@@ -39953,14 +40532,20 @@ function createDiagnosticToolDefinitions(deps) {
         page: external_exports.number().int().min(1).default(1),
         pageSize: external_exports.number().int().min(1).max(200).default(20)
       },
-      execute: ({ target, action, logicalDeviceId, from, to, sortOrder, page, pageSize }) => runGatewayRead(deps, target, (client) => {
-        const fromUtc = from ? parseShanghaiOrIsoToUtc(from) : void 0;
-        const toUtc = to ? parseShanghaiOrIsoToUtc(to) : void 0;
+      execute: ({ target, detail, action, logicalDeviceId, from, to, sortOrder, page, pageSize }) => runGatewayRead(deps, target, (client) => {
+        if (!from || !to) throw new Error("\u5386\u53F2\u67E5\u8BE2\u5FC5\u987B\u63D0\u4F9B from \u548C to");
+        if (action === "records" && !logicalDeviceId) throw new Error("\u5386\u53F2\u8BB0\u5F55\u5FC5\u987B\u63D0\u4F9B logicalDeviceId");
+        const fromUtc = parseShanghaiOrIsoToUtc(from);
+        const toUtc = parseShanghaiOrIsoToUtc(to);
+        const duration3 = Date.parse(toUtc) - Date.parse(fromUtc);
+        if (!fromUtc.endsWith("Z") || !toUtc.endsWith("Z") || !(duration3 > 0 && duration3 <= 31 * 864e5)) {
+          throw new Error("\u5386\u53F2\u67E5\u8BE2\u65F6\u95F4\u533A\u95F4\u65E0\u6548\uFF0C\u622A\u6B62\u65F6\u95F4\u987B\u665A\u4E8E\u8D77\u70B9\u4E14\u8DE8\u5EA6\u4E0D\u8D85\u8FC7 31 \u5929");
+        }
         if (action === "groups") {
           return client.historyGroups({ fromUtc, toUtc });
         }
         return client.history({ logicalDeviceId, fromUtc, toUtc, sortOrder, page, pageSize });
-      })
+      }).then((result) => pageView(result, detail))
     }),
     defineGatewayTool({
       name: "gateway_query_logs",
@@ -39970,11 +40555,12 @@ function createDiagnosticToolDefinitions(deps) {
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
       inputSchema: {
         target: targetSchema,
+        detail: pageDetailSchema,
         logType: external_exports.enum(["backend", "backendStats", "diagnostic", "object", "command", "operation"]),
-        query: external_exports.record(external_exports.string(), external_exports.union([external_exports.string(), external_exports.number(), external_exports.boolean()])).optional().describe("\u53EF\u9009\u7B5B\u9009\u53C2\u6570\uFF1B\u65F6\u95F4\u6761\u4EF6\u8BF7\u4F20\u4E0A\u6D77\u65F6\u95F4\uFF08\u5982 `2026-11-30 08:00:00`\uFF09")
+        query: external_exports.record(external_exports.string(), external_exports.union([external_exports.string(), external_exports.number(), external_exports.boolean()])).optional().describe("\u901A\u4FE1\u8BCA\u65AD\u548C\u5BF9\u8C61\u65E5\u5FD7\u7528 kind\u3001targetId\u3001limit\uFF0C\u5176\u4ED6\u5217\u8868\u7528 page\u3001pageSize\u3002from/to \u6216 fromUtc/toUtc \u4F20\u4E0A\u6D77\u65F6\u95F4\uFF08\u5982 `2026-11-30 08:00:00`\uFF09")
       },
-      execute: ({ target, logType, query }) => runGatewayRead(deps, target, (client) => {
-        const q = normalizeLogTimeQuery(query);
+      execute: ({ target, detail, logType, query }) => runGatewayRead(deps, target, (client) => {
+        const q = normalizeLogQuery(logType, query);
         switch (logType) {
           case "backend":
             return client.backendLogs(q);
@@ -39989,47 +40575,93 @@ function createDiagnosticToolDefinitions(deps) {
           case "operation":
             return client.operationLogs(q);
         }
-      })
+      }).then((result) => pageView(result, detail))
+    }),
+    defineGatewayTool({
+      name: "gateway_collect_now",
+      title: "\u7ACB\u5373\u91C7\u96C6",
+      description: "\u4E3B\u52A8\u8BF7\u6C42\u542F\u7528\u7684\u8F6E\u8BE2\u8BBE\u5907\u91C7\u96C6\u4E00\u6B21\u3002\u6307\u5B9A\u8282\u70B9\u6216\u903B\u8F91\u8BBE\u5907\uFF1B\u5168\u7F51\u5173\u91C7\u96C6\u9700\u663E\u5F0F\u4F20 all=true\u3002",
+      minScope: "configure",
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+      inputSchema: {
+        target: targetSchema,
+        nodeId: external_exports.number().int().positive().optional(),
+        logicalDeviceId: external_exports.number().int().positive().optional(),
+        all: external_exports.boolean().optional(),
+        waitForCompletion: external_exports.boolean().optional().describe("\u7B49\u5F85\u672C\u6B21\u91C7\u96C6\u5B8C\u6210\u3002\u65E7\u7F51\u5173\u53EA\u80FD\u786E\u8BA4\u5DF2\u53D7\u7406\uFF0C\u4E0D\u4FDD\u8BC1\u70B9\u503C\u5DF2\u66F4\u65B0"),
+        timeoutMilliseconds: external_exports.number().int().min(1).max(3e4).optional().describe("\u7B49\u5F85\u65F6\u9650\uFF0C\u9ED8\u8BA4 10000 \u6BEB\u79D2")
+      },
+      execute: async ({ target, nodeId, logicalDeviceId, all, waitForCompletion, timeoutMilliseconds }, context) => {
+        if (Boolean(nodeId || logicalDeviceId) === Boolean(all)) {
+          return { ok: false, error: "\u8BF7\u6307\u5B9A\u8282\u70B9\u6216\u8BBE\u5907\u8303\u56F4\uFF0C\u5168\u7F51\u5173\u91C7\u96C6\u5219\u5355\u72EC\u4F20 all=true" };
+        }
+        return runAuditedGatewayWrite(deps, context, {
+          target,
+          requiredScope: "configure",
+          toolName: "gateway_collect_now",
+          action: "collectNow",
+          summary: `\u7ACB\u5373\u91C7\u96C6\uFF1A\u8282\u70B9 ${nodeId ?? "\u5168\u90E8"}\uFF0C\u8BBE\u5907 ${logicalDeviceId ?? "\u5168\u90E8"}`,
+          call: async (client) => {
+            if (timeoutMilliseconds && !waitForCompletion) throw new Error("timeoutMilliseconds \u9700\u8981 waitForCompletion=true");
+            const response = await client.collectNow({ nodeId, logicalDeviceId, waitForCompletion, timeoutMilliseconds });
+            if (!waitForCompletion) return response;
+            const result = external_exports.object({
+              deviceCount: external_exports.number().int().nonnegative(),
+              status: external_exports.enum(["accepted", "completed", "failed", "timeout"]).optional(),
+              items: external_exports.array(external_exports.object({
+                logicalDeviceId: external_exports.number(),
+                status: external_exports.enum(["completed", "failed", "timeout"])
+              }).passthrough()).nullish()
+            }).passthrough().parse(response);
+            if (!result.status || result.status === "accepted") return {
+              ...result,
+              status: "accepted",
+              completionVerified: false,
+              note: "\u7F51\u5173\u4EC5\u786E\u8BA4\u53D7\u7406\uFF0C\u65E0\u6CD5\u5173\u8054\u672C\u6B21\u7ED3\u679C\uFF0C\u8BF7\u53E6\u67E5\u91C7\u96C6\u5386\u53F2\u3002"
+            };
+            const items = result.items;
+            if (!items?.length || items.length !== result.deviceCount || new Set(items.map((i) => i.logicalDeviceId)).size !== items.length || logicalDeviceId && (items.length !== 1 || items[0]?.logicalDeviceId !== logicalDeviceId) || result.status === "completed" && items.some((i) => i.status !== "completed")) {
+              throw new Error("\u672C\u6B21\u91C7\u96C6\u7ED3\u679C\u4E0D\u5B8C\u6574\u6216\u8BBE\u5907\u4E0D\u7B26\uFF0C\u8BF7\u6838\u5BF9\u91C7\u96C6\u72B6\u6001");
+            }
+            return result;
+          },
+          checkResult: (value) => {
+            const status = value?.status;
+            if (status === "timeout" || status === "failed") return {
+              code: status === "timeout" ? "COLLECTION_TIMEOUT" : "COLLECTION_FAILED",
+              error: status === "timeout" ? "\u7B49\u5F85\u672C\u6B21\u91C7\u96C6\u8D85\u65F6\uFF0C\u672A\u5B8C\u6210\u8BBE\u5907\u53EF\u80FD\u4ECD\u5728\u961F\u5217\u4E2D" : "\u672C\u6B21\u91C7\u96C6\u5B58\u5728\u5931\u8D25\u8BBE\u5907"
+            };
+          }
+        });
+      }
     }),
     defineGatewayTool({
       name: "gateway_test_connection",
       title: "\u63A2\u6D4B\u7F51\u5173\u8FDE\u63A5\u6216\u8BD5\u8BFB\u70B9\u4F4D",
-      description: "\u65E0\u526F\u4F5C\u7528\u73B0\u573A\u63A2\u6D4B\uFF1A\u6D4B\u8BD5\u5357\u5411\u8282\u70B9\u5019\u9009\u8FDE\u63A5\u3001\u6D4B\u8BD5\u5317\u5411\u7AEF\u70B9\u914D\u7F6E\uFF08\u652F\u6301\u672A\u4FDD\u5B58\u914D\u7F6E\u6216\u5DF2\u6709 applicationId\uFF09\u3001\u6216\u73B0\u573A\u6D4B\u8BD5\u8BFB\u53D6\u5355\u4E2A\u70B9\u4F4D\uFF08test-read\uFF09\u3002",
-      minScope: "readOnly",
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
-      inputSchema: {
-        target: targetSchema,
-        probeTarget: external_exports.enum(["southboundNode", "northboundEndpoint", "pointTestRead"]),
-        applicationId: external_exports.number().int().positive().optional().describe("\u6D4B\u8BD5\u5DF2\u4FDD\u5B58\u5317\u5411\u5E94\u7528\u65F6\u4F20\u5165"),
-        pointId: external_exports.number().int().positive().optional().describe("probeTarget=pointTestRead \u65F6\u5FC5\u586B"),
-        pluginConfiguration: PluginConfigurationSchema.optional(),
-        timeoutMilliseconds: external_exports.number().int().positive().optional(),
-        retryCount: external_exports.number().int().min(0).optional(),
-        retryDelayMilliseconds: external_exports.number().int().min(0).optional()
-      },
-      execute: ({ target, probeTarget, applicationId, pointId, pluginConfiguration, timeoutMilliseconds, retryCount, retryDelayMilliseconds }) => runGatewayRead(deps, target, (client) => {
-        if (probeTarget === "pointTestRead") {
-          if (!pointId) {
-            throw new Error("\u70B9\u4F4D\u6D4B\u8BD5\u8BFB\u53D6\u5FC5\u987B\u63D0\u4F9B pointId");
-          }
-          return client.testReadPoint(pointId);
-        }
-        if (probeTarget === "northboundEndpoint") {
-          if (!pluginConfiguration) {
-            throw new Error("\u6D4B\u8BD5\u5317\u5411\u7AEF\u70B9\u5FC5\u987B\u63D0\u4F9B pluginConfiguration");
-          }
-          return applicationId ? client.testNorthboundEndpoint(applicationId, { pluginConfiguration }) : client.testUnsavedNorthboundEndpoint({ pluginConfiguration });
-        }
-        if (!pluginConfiguration) {
-          throw new Error("\u6D4B\u8BD5\u5357\u5411\u8282\u70B9\u8FDE\u63A5\u5FC5\u987B\u63D0\u4F9B pluginConfiguration");
-        }
-        return client.testSouthboundNodeConnection({
-          pluginConfiguration,
-          timeoutMilliseconds: timeoutMilliseconds ?? 5e3,
-          retryCount: retryCount ?? 3,
-          retryDelayMilliseconds: retryDelayMilliseconds ?? 1e3
+      description: "\u6309\u5BF9\u8C61 ID \u6216\u5019\u9009\u914D\u7F6E\u63A2\u6D4B\u8FDE\u63A5\uFF0CModbus TCP \u8FDE\u63A5\u4EC5\u9A8C\u8BC1\u7AEF\u53E3\u3002\u7528 pointId \u6216 pointIds \u4E3B\u52A8\u8BD5\u8BFB\uFF0C\u8BD5\u8BFB\u4E0D\u4EE3\u8868\u5468\u671F\u91C7\u96C6\u6B63\u5E38\u3002",
+      minScope: "configure",
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+      inputSchema: probeSchema,
+      execute: async (input2, context) => {
+        const result = await runAuditedGatewayWrite(deps, context, {
+          target: input2.target,
+          requiredScope: "configure",
+          toolName: "gateway_test_connection",
+          action: input2.probeTarget,
+          summary: `\u4E3B\u52A8\u901A\u4FE1\u6D4B\u8BD5 ${input2.probeTarget}`,
+          call: (client) => probe(client, input2),
+          checkResult: probeFailure
         });
-      })
+        if (result.ok) return result.data;
+        const { data, ...error62 } = result;
+        return {
+          stage: "gateway",
+          ...data,
+          ...error62,
+          success: false,
+          ...error62.code === "TIMEOUT" ? { stage: "http", error: "MCP \u7B49\u5F85\u7F51\u5173\u8D85\u65F6\uFF0C\u8BBE\u5907\u54CD\u5E94\u7ED3\u679C\u672A\u77E5" } : {}
+        };
+      }
     }),
     defineGatewayTool({
       name: "gateway_check_expression",
@@ -40049,56 +40681,518 @@ function createDiagnosticToolDefinitions(deps) {
         expression: external_exports.string().optional().describe("mode=memoryVariableCheck \u65F6\u5FC5\u586B"),
         logicalDeviceId: external_exports.number().int().positive().optional().describe("mode=memoryVariableCheck \u65F6\u5FC5\u586B")
       },
-      execute: ({ target, mode, ...rest }) => runGatewayRead(deps, target, (client) => {
+      execute: ({ target, mode, ...rest }) => runGatewayRead(deps, target, async (client) => {
         if (mode === "pointInvert") {
-          return client.invertPointExpression({
+          if (!rest.readExpression?.trim()) throw new Error("\u53CD\u63A8\u5FC5\u987B\u63D0\u4F9B readExpression");
+          const result2 = external_exports.object({ success: external_exports.boolean() }).passthrough().parse(await client.invertPointExpression({
             readExpression: rest.readExpression ?? "",
             dataType: rest.dataType,
             ...rest.sampleRawValue !== void 0 ? { sampleRawValue: rest.sampleRawValue } : {}
-          });
+          }));
+          return { ...result2, valid: result2.success };
         }
         if (mode === "memoryVariableCheck") {
-          return client.checkMemoryVariableExpression({
+          if (!rest.logicalDeviceId || !rest.expression?.trim()) throw new Error("\u53D8\u91CF\u6821\u9A8C\u5FC5\u987B\u63D0\u4F9B logicalDeviceId \u548C expression");
+          const result2 = external_exports.object({ isValid: external_exports.boolean() }).passthrough().parse(await client.checkMemoryVariableExpression({
             expression: rest.expression ?? "",
             dataType: rest.dataType,
             logicalDeviceId: rest.logicalDeviceId
-          });
+          }));
+          return { ...result2, valid: result2.isValid };
         }
-        return client.checkPointExpression({
+        const check2 = external_exports.object({ isValid: external_exports.boolean() }).passthrough();
+        const result = external_exports.object({ read: check2, write: check2.optional() }).passthrough().parse(await client.checkPointExpression({
           dataType: rest.dataType,
           readExpression: rest.readExpression ?? null,
           writeExpression: rest.writeExpression ?? null,
           decimalPlaces: rest.decimalPlaces ?? null,
           ...rest.sampleRawValue !== void 0 ? { sampleRawValue: rest.sampleRawValue } : {},
           ...rest.sampleWriteValue !== void 0 ? { sampleWriteValue: rest.sampleWriteValue } : {}
-        });
+        }));
+        return { ...result, valid: result.read.isValid && result.write?.isValid !== false };
       })
     })
   ];
 }
 
+// src/tools/log-analysis.ts
+var backendRow = external_exports.object({
+  id: external_exports.number(),
+  occurredAtUtc: external_exports.string(),
+  propertiesJson: external_exports.string().nullish(),
+  traceId: external_exports.string().nullish()
+});
+var eventFields = external_exports.object({
+  Action: external_exports.enum(["collection.failure", "collection.recovered"]),
+  DeviceId: external_exports.number(),
+  Reason: external_exports.string().nullish(),
+  FailedPoints: external_exports.number().optional(),
+  TraceId: external_exports.string().nullish()
+});
+var diagnosticRow = external_exports.object({
+  occurredAtUtc: external_exports.string(),
+  action: external_exports.string(),
+  message: external_exports.string(),
+  traceId: external_exports.string().nullish(),
+  succeeded: external_exports.boolean().nullish(),
+  level: external_exports.string(),
+  commandId: external_exports.string().nullish(),
+  targetId: external_exports.number().optional()
+});
+var diagnosticPage = external_exports.object({
+  items: external_exports.array(diagnosticRow),
+  nextCursor: external_exports.string().nullable(),
+  scanLimitReached: external_exports.boolean().optional(),
+  skippedInvalidLines: external_exports.number().optional(),
+  truncated: external_exports.boolean().optional()
+});
+var diagnosticStatistics = external_exports.object({
+  targetId: external_exports.number(),
+  warningCount: count2,
+  actions: external_exports.record(external_exports.string(), count2),
+  firstWarningAtUtc: external_exports.string().nullable(),
+  lastWarningAtUtc: external_exports.string().nullable(),
+  skippedReads: count2,
+  retryTraceIds: external_exports.array(external_exports.string())
+});
+async function diagnostics(client, filter) {
+  const entries = [];
+  const seen = /* @__PURE__ */ new Set();
+  let cursor;
+  for (; ; ) {
+    const r = diagnosticPage.parse(await client.diagnosticLogs({ ...filter, limit: 200, cursor }));
+    if (r.truncated || r.skippedInvalidLines || r.scanLimitReached && !r.nextCursor) {
+      throw new Error(`\u5BF9\u8C61 ${filter.targetId} \u8BCA\u65AD\u8BB0\u5F55\u4E0D\u5B8C\u6574\uFF0C\u5B58\u5728\u574F\u884C\u6216\u626B\u63CF\u4E2D\u65AD`);
+    }
+    entries.push(...r.items);
+    if (!r.nextCursor) return entries;
+    if (seen.has(r.nextCursor)) throw new Error("\u8BCA\u65AD\u8BB0\u5F55\u4E0D\u5B8C\u6574\uFF0C\u6E38\u6807\u91CD\u590D");
+    seen.add(r.nextCursor);
+    cursor = r.nextCursor;
+  }
+}
+async function collectionEvents(client, window) {
+  const rows = await allRows((page, pageSize) => client.backendLogs({
+    ...window,
+    category: "QtGateway.Runtime.CollectionRuntime",
+    page,
+    pageSize
+  }), backendRow, (row) => row.id);
+  return rows.sort((a, b) => Date.parse(a.occurredAtUtc) - Date.parse(b.occurredAtUtc) || a.id - b.id).flatMap((row) => {
+    const fields = JSON.parse(row.propertiesJson || "{}");
+    if (fields?.Action !== "collection.failure" && fields?.Action !== "collection.recovered") return [];
+    const event = eventFields.parse(fields);
+    const codes = new Set(Array.from((event.Reason ?? "").matchAll(/(?:^|；)([A-Z][A-Z0-9_]*)(?:[:：]|$)/g), (m) => m[1]));
+    return [{
+      deviceId: event.DeviceId,
+      at: row.occurredAtUtc,
+      traceId: row.traceId ?? event.TraceId,
+      failed: event.Action === "collection.failure",
+      failedPoints: event.FailedPoints ?? 0,
+      codes: codes.size ? [...codes] : ["UNKNOWN"]
+    }];
+  });
+}
+function bounds(times) {
+  times.sort((a, b) => Date.parse(a) - Date.parse(b));
+  return { first: times[0] ?? null, last: times.at(-1) ?? null };
+}
+async function warningStatistics(client, window, kind, ids) {
+  return batchStatistics(
+    ids,
+    (targetIds) => client.statistics("diagnostic-logs", { ...window, kind, targetIds }),
+    diagnosticStatistics,
+    (r) => r.targetId
+  );
+}
+async function legacyWarnings(client, filter, failedTraces) {
+  const warnings = await diagnostics(client, { ...filter, minimumLevel: "Warning" });
+  const skipped = warnings.filter((w) => w.action.endsWith(".skipped"));
+  const excluded = /* @__PURE__ */ new Set([
+    ...failedTraces,
+    ...skipped.map((s) => s.traceId),
+    ...warnings.filter((w) => w.message.includes("\u9010\u70B9\u91CD\u8BFB")).map((w) => w.traceId)
+  ]);
+  const candidates = new Set(warnings.filter((w) => w.action === "modbus.read" && w.traceId && !excluded.has(w.traceId)).map((w) => w.traceId));
+  const retries = candidates.size ? await diagnostics(client, {
+    ...filter,
+    minimumLevel: "Information",
+    keyword: "[\u91CD\u8BD5\u6210\u529F]"
+  }) : [];
+  const times = bounds(warnings.map((w) => w.occurredAtUtc));
+  return {
+    warningCount: warnings.length,
+    actions: countBy(warnings.map((w) => w.action)),
+    firstWarningAtUtc: times.first,
+    lastWarningAtUtc: times.last,
+    skippedReads: skipped.length,
+    retryTraceIds: retries.flatMap((r) => r.succeeded && r.traceId && candidates.has(r.traceId) ? [r.traceId] : [])
+  };
+}
+function logAnalysisTool(deps) {
+  return defineGatewayTool({
+    name: "gateway_analyze_logs",
+    title: "\u5206\u6790\u5357\u5411\u901A\u4FE1\u5F02\u5E38\u4E0E\u6062\u590D",
+    description: "\u6C47\u603B\u8282\u70B9\u548C\u8BBE\u5907\u7684\u8B66\u544A/\u9519\u8BEF\uFF0C\u6309\u8BBE\u5907\u5173\u8054\u91C7\u96C6\u5931\u8D25\u3001\u6062\u590D\u3001\u8DF3\u8BFB\u4E0E\u540C\u94FE\u8DEF\u91CD\u8BD5\u6210\u529F\u3002\u9ED8\u8BA4\u6700\u8FD1 24 \u5C0F\u65F6\u3002\u672A\u6062\u590D\u8868\u793A\u7A97\u53E3\u672B\u672A\u89C1\u6062\u590D\u65E5\u5FD7\uFF0C\u5F53\u524D\u72B6\u6001\u8BF7\u67E5\u91C7\u96C6\u5206\u6790\u3002",
+    minScope: "readOnly",
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+    inputSchema: inspectionSchema,
+    execute: (args) => runGatewayRead(deps, args.target, async (client) => {
+      return analyzeLogs(client, timeWindow(args, 24), await inventory(client, args), args.detail);
+    })
+  });
+}
+async function analyzeLogs(client, window, { nodes, devices }, detail) {
+  const [events, byNode] = await Promise.all([
+    collectionEvents(client, window),
+    warningStatistics(client, window, "SouthboundNode", nodes.map((n) => n.id))
+  ]);
+  const nodeWarnings = await mapLimited(nodes, async (node2) => {
+    const stats = byNode?.get(node2.id);
+    if (stats) return {
+      nodeId: node2.id,
+      warnings: stats.warningCount,
+      actions: stats.actions,
+      first: stats.firstWarningAtUtc,
+      last: stats.lastWarningAtUtc
+    };
+    const rows = await diagnostics(client, { ...window, kind: "SouthboundNode", targetId: node2.id, minimumLevel: "Warning" });
+    return { nodeId: node2.id, warnings: rows.length, actions: countBy(rows.map((r) => r.action)), ...bounds(rows.map((r) => r.occurredAtUtc)) };
+  });
+  const byDevice = await warningStatistics(client, window, "LogicalDevice", devices.map((d) => d.id));
+  const items = await mapLimited(devices, async (device) => {
+    const filter = { ...window, kind: "LogicalDevice", targetId: device.id };
+    const timeline = events.filter((event) => event.deviceId === device.id);
+    const failures2 = timeline.filter((e) => e.failed);
+    const failedTraces = new Set(failures2.map((f) => f.traceId));
+    const stats = byDevice?.get(device.id) ?? await legacyWarnings(client, filter, failedTraces);
+    const succeeded = new Set(stats.retryTraceIds.filter((traceId) => !failedTraces.has(traceId)));
+    const failureTimes2 = bounds(failures2.map((f) => f.at));
+    const lastRecoveryAt = timeline.filter((e) => !e.failed).at(-1)?.at ?? null;
+    const unresolved = timeline.at(-1)?.failed === true;
+    return {
+      nodeId: device.node.id,
+      deviceId: device.id,
+      name: device.name,
+      warningCount: stats.warningCount,
+      actions: stats.actions,
+      firstWarningAt: stats.firstWarningAtUtc,
+      lastWarningAt: stats.lastWarningAtUtc,
+      failureEvents: failures2.length,
+      failedPoints: failures2.reduce((n, f) => n + f.failedPoints, 0),
+      errorCodes: countBy(failures2.flatMap((f) => f.codes)),
+      firstFailureAt: failureTimes2.first,
+      lastFailureAt: failureTimes2.last,
+      lastRecoveryAt,
+      unresolved,
+      skippedReads: stats.skippedReads,
+      successfulRetryTraces: succeeded.size
+    };
+  });
+  const affected = items.filter((d) => d.warningCount || d.failureEvents);
+  const failed = affected.filter((d) => d.failureEvents);
+  const deviceIds = new Set(devices.map((d) => d.id));
+  const failures = events.filter((e) => e.failed && deviceIds.has(e.deviceId));
+  const failureTimes = bounds(failures.map((f) => f.at));
+  const warningTimes = bounds([
+    ...nodeWarnings.flatMap((n) => [n.first, n.last]),
+    ...items.flatMap((d) => [d.firstWarningAt, d.lastWarningAt])
+  ].filter((t) => !!t));
+  const deviceExceptions = items.filter((d) => d.warningCount || d.failureEvents || d.lastRecoveryAt);
+  return {
+    ...window,
+    devices: devices.length,
+    summary: {
+      warningCount: items.reduce((n, d) => n + d.warningCount, 0) + nodeWarnings.reduce((n, w) => n + w.warnings, 0),
+      firstWarningAt: warningTimes.first,
+      lastWarningAt: warningTimes.last,
+      firstFailureAt: failureTimes.first,
+      lastFailureAt: failureTimes.last,
+      affectedDevices: affected.length,
+      failedDevices: failed.length,
+      failureEvents: failures.length,
+      failedPoints: failures.reduce((n, f) => n + f.failedPoints, 0),
+      errorCodes: countBy(failures.flatMap((f) => f.codes)),
+      skippedReads: items.reduce((n, d) => n + d.skippedReads, 0),
+      recoveredByRetry: items.filter((d) => d.successfulRetryTraces > 0).length,
+      recoveredDevices: failed.filter((d) => !d.unresolved).length,
+      unresolvedDevices: failed.filter((d) => d.unresolved).length,
+      lastRecoveryAt: bounds(items.flatMap((d) => d.lastRecoveryAt ? [d.lastRecoveryAt] : [])).last
+    },
+    nodeWarnings: nodeWarnings.filter((n) => n.warnings),
+    ...detail === "summary" ? {} : { items: detail === "exceptions" ? deviceExceptions : items }
+  };
+}
+
+// src/tools/collection-analysis.ts
+var pointSchema = external_exports.object({
+  pointId: external_exports.number(),
+  logicalDeviceId: external_exports.number(),
+  pointName: external_exports.string(),
+  isEnabled: external_exports.boolean(),
+  readEnabled: external_exports.boolean(),
+  quality: external_exports.string(),
+  collectedAtUtc: external_exports.string().nullable(),
+  errorCode: external_exports.string().nullish()
+});
+var batchSchema = external_exports.object({
+  id: external_exports.number(),
+  collectedAt: external_exports.string(),
+  values: external_exports.record(external_exports.string(), external_exports.unknown()),
+  errors: external_exports.record(external_exports.string(), external_exports.object({ code: external_exports.string().nullish() }))
+});
+var historyStatistics = external_exports.object({
+  logicalDeviceId: external_exports.number(),
+  actual: count2,
+  failedBatches: count2,
+  failedPoints: count2,
+  maxGapSeconds: count2,
+  valueCount: count2,
+  errorCodes: external_exports.record(external_exports.string(), count2)
+});
+async function legacyHistory(client, logicalDeviceId, window) {
+  const rows = await allRows((page, pageSize) => client.history({
+    logicalDeviceId,
+    ...window,
+    sortOrder: "asc",
+    page,
+    pageSize
+  }), batchSchema, (r) => r.id);
+  let failedBatches = 0, valueCount = 0, maxGapSeconds = 0;
+  const errors = [];
+  let previous;
+  for (const row of rows) {
+    const at = timestamp(row.collectedAt);
+    if (previous !== void 0) maxGapSeconds = Math.max(maxGapSeconds, Math.abs(at - previous) / 1e3);
+    previous = at;
+    const failures = Object.values(row.errors);
+    if (failures.length) failedBatches++;
+    for (const failure2 of failures) errors.push(failure2.code || "UNKNOWN");
+    valueCount += Object.keys(row.values).length;
+  }
+  return { actual: rows.length, failedBatches, failedPoints: errors.length, valueCount, maxGapSeconds, errorCodes: countBy(errors) };
+}
+function collectionPercent(success2, total) {
+  return total ? Math.round(1e4 * success2 / total) / 100 : null;
+}
+function timestamp(value) {
+  const ms = Date.parse(parseShanghaiOrIsoToUtc(value));
+  if (!Number.isFinite(ms)) throw new Error("\u91C7\u96C6\u65F6\u95F4\u65E0\u6548\uFF0C\u65E0\u6CD5\u6838\u5B9E\u91C7\u96C6\u95F4\u9694");
+  return ms;
+}
+function collectionAnalysisTool(deps) {
+  return defineGatewayTool({
+    name: "gateway_analyze_collection",
+    title: "\u5206\u6790\u8BBE\u5907\u91C7\u96C6\u8D28\u91CF",
+    description: "\u53EA\u8BFB\u5DE1\u68C0\u3002\u6C47\u603B\u5B9E\u65F6\u8D28\u91CF\u3001\u8FC7\u671F\u4E0E\u672A\u91C7\u96C6\u70B9\u4F4D\u3001\u672C\u6B21\u542F\u7528\u7D2F\u8BA1\u548C\u6307\u5B9A\u7A97\u53E3\u7684\u5386\u53F2\u6279\u6B21\u3001\u9519\u8BEF\u3001\u95F4\u9694\u3002\u9ED8\u8BA4\u6700\u8FD1 1 \u5C0F\u65F6\uFF0C\u6309\u5F53\u524D\u5468\u671F\u4F30\u7B97\u7684\u7F3A\u53E3\u4E0D\u80FD\u5F53\u4F5C\u5B9E\u9645\u6F0F\u91C7\u3002",
+    minScope: "readOnly",
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+    inputSchema: {
+      ...inspectionSchema,
+      includeLogs: external_exports.boolean().optional().describe("\u540C\u65F6\u5206\u6790\u76F8\u540C\u8303\u56F4\u5185\u7684\u901A\u4FE1\u5F02\u5E38\u4E0E\u6062\u590D\uFF0C\u8FD4\u56DE logs\uFF0C\u590D\u7528\u8BBE\u5907\u6E05\u5355")
+    },
+    execute: (args) => runGatewayRead(deps, args.target, async (client) => {
+      const window = timeWindow(args, 1);
+      const span = Date.parse(window.toUtc) - Date.parse(window.fromUtc);
+      const { nodes, devices } = await inventory(client, args);
+      const capabilities = await southboundCapabilities(client);
+      const intervalIssues = [];
+      const points = await allRows((page, pageSize) => client.latestValues({
+        nodeId: args.nodeId,
+        logicalDeviceId: devices.length === 1 ? devices[0].id : void 0,
+        page,
+        pageSize
+      }), pointSchema, (p) => p.pointId);
+      const byDevice = /* @__PURE__ */ new Map();
+      for (const p of points) {
+        const group = byDevice.get(p.logicalDeviceId) ?? [];
+        group.push(p);
+        byDevice.set(p.logicalDeviceId, group);
+      }
+      const observedAt = /* @__PURE__ */ new Date();
+      const current = {
+        nodes: nodes.length,
+        connectedNodes: nodes.filter((n) => n.connectionStatus === "CONNECTED").length,
+        devices: devices.length,
+        disabledDevices: 0,
+        unmonitoredDevices: 0,
+        normalDevices: 0,
+        abnormalDevices: 0,
+        points: 0,
+        activePoints: 0,
+        goodPoints: 0,
+        badPoints: 0,
+        unknownPoints: 0,
+        stalePoints: 0,
+        neverCollectedPoints: 0
+      };
+      const runtime = { success: 0, failure: 0, missed: 0 };
+      const history = {
+        actual: 0,
+        failedBatches: 0,
+        failedPoints: 0,
+        valueCount: 0,
+        devicesWithoutRecords: 0,
+        estimatedExpected: 0,
+        estimatedShortfall: 0,
+        maxGapSeconds: 0,
+        gapDevices: 0
+      };
+      const errors = /* @__PURE__ */ new Map();
+      const activeIds = devices.filter((d) => d.node.isEnabled && d.isEnabled && byDevice.get(d.id)?.some((p) => p.isEnabled && p.readEnabled)).map((d) => d.id);
+      const [statistics, logs] = await Promise.all([
+        batchStatistics(
+          activeIds,
+          (logicalDeviceIds) => client.statistics("history", { ...window, logicalDeviceIds }),
+          historyStatistics,
+          (row) => row.logicalDeviceId
+        ),
+        args.includeLogs ? analyzeLogs(client, window, { nodes, devices }, args.detail) : void 0
+      ]);
+      const items = await mapLimited(devices, async (device) => {
+        const { id: id2, node: node2, name } = device;
+        const base = { nodeId: node2.id, deviceId: id2, name };
+        const configured = byDevice.get(id2) ?? [];
+        if (configured.length !== device.pointCount) throw new Error(`\u8BBE\u5907 ${id2} \u76D1\u63A7\u70B9\u4F4D\u4E0D\u5B8C\u6574\uFF0C\u8BF7\u91CD\u65B0\u67E5\u8BE2`);
+        current.points += configured.length;
+        if (!node2.isEnabled || !device.isEnabled) {
+          current.disabledDevices++;
+          return { ...base, status: "disabled" };
+        }
+        const active = configured.filter((p) => p.isEnabled && p.readEnabled);
+        if (!active.length) {
+          current.unmonitoredDevices++;
+          return { ...base, status: "noReadablePoints" };
+        }
+        current.activePoints += active.length;
+        runtime.success += device.successCount;
+        runtime.failure += device.failureCount;
+        runtime.missed += device.missedCount;
+        let interval = null;
+        let intervalError;
+        try {
+          const mode = schedule(capabilities, node2.pluginConfiguration?.pluginId);
+          if (mode !== "event-driven") {
+            const configured2 = mode === "node-batch" ? node2.collectionIntervalMilliseconds : device.collectionIntervalMilliseconds;
+            const effective = device.effectiveCollectionIntervalMilliseconds;
+            const parsed = intervalSchema.safeParse(effective === void 0 ? configured2 : effective);
+            if (parsed.success) interval = parsed.data;
+            else intervalError = `${mode === "node-batch" ? "\u8282\u70B9" : "\u8BBE\u5907"}\u8F6E\u8BE2\u751F\u6548\u5468\u671F\u7F3A\u5931\u6216\u8D85\u51FA 1000\uFF5E86400000 \u6BEB\u79D2`;
+          }
+        } catch (error62) {
+          intervalError = error62.message;
+        }
+        if (intervalError) intervalIssues.push({ ...base, reason: intervalError });
+        const issues = [];
+        for (const point of active) {
+          const { quality, collectedAtUtc, errorCode, pointId, pointName } = point;
+          if (quality === "GOOD") current.goodPoints++;
+          else if (quality === "BAD") current.badPoints++;
+          else current.unknownPoints++;
+          const stale = !!collectedAtUtc && interval !== null && observedAt.getTime() - timestamp(collectedAtUtc) > 2 * interval;
+          if (stale) current.stalePoints++;
+          if (!collectedAtUtc) current.neverCollectedPoints++;
+          if (stale || !collectedAtUtc || quality !== "GOOD" || errorCode) {
+            issues.push({ pointId, pointName, quality, collectedAtUtc, errorCode, stale });
+          }
+        }
+        const abnormal = !!intervalError || issues.length > 0 || node2.runtimeStatus !== "RUNNING" || node2.connectionStatus !== "CONNECTED";
+        if (abnormal) current.abnormalDevices++;
+        else current.normalDevices++;
+        const { actual, failedBatches, failedPoints, maxGapSeconds, valueCount, errorCodes } = statistics?.get(id2) ?? await legacyHistory(client, id2, window);
+        history.valueCount += valueCount;
+        for (const [code, total] of Object.entries(errorCodes)) errors.set(code, (errors.get(code) ?? 0) + total);
+        const estimatedExpected = interval === null ? null : Math.floor(span / interval);
+        const estimatedShortfall = estimatedExpected === null ? null : Math.max(0, estimatedExpected - actual);
+        const gap = interval === null ? null : maxGapSeconds * 1e3 >= 2 * interval;
+        history.actual += actual;
+        history.failedBatches += failedBatches;
+        history.failedPoints += failedPoints;
+        history.estimatedExpected += estimatedExpected ?? 0;
+        history.estimatedShortfall += estimatedShortfall ?? 0;
+        history.maxGapSeconds = Math.max(history.maxGapSeconds, maxGapSeconds);
+        if (gap) history.gapDevices++;
+        if (!actual) history.devicesWithoutRecords++;
+        return {
+          ...base,
+          status: abnormal ? "abnormal" : "normal",
+          intervalMs: interval,
+          activePoints: active.length,
+          issues,
+          runtime: { success: device.successCount, failure: device.failureCount, missed: device.missedCount },
+          history: { actual, failedBatches, failedPoints, estimatedExpected, estimatedShortfall, maxGapSeconds, gap }
+        };
+      });
+      const attempts = runtime.success + runtime.failure;
+      const exceptions = items.filter((d) => "history" in d && (d.status === "abnormal" || d.history.failedBatches || d.history.gap || d.history.estimatedShortfall || d.runtime.failure || d.runtime.missed));
+      return {
+        observedAt,
+        ...window,
+        current,
+        intervalStatisticsComplete: !intervalIssues.length,
+        intervalIssues,
+        ...logs ? { logs } : {},
+        nodeIssues: nodes.filter((n) => n.isEnabled && (n.connectionStatus !== "CONNECTED" || n.runtimeStatus !== "RUNNING")),
+        runtimeStatistics: { ...runtime, successRate: collectionPercent(runtime.success, attempts), collectionRate: collectionPercent(runtime.success, attempts + runtime.missed) },
+        history: { ...history, errorCodes: Object.fromEntries(errors), successRate: collectionPercent(history.actual - history.failedBatches, history.actual) },
+        ...args.detail === "summary" ? {} : { items: args.detail === "exceptions" ? exceptions : items }
+      };
+    })
+  });
+}
+
 // src/tools/northbound.ts
+var queryFields = {
+  applications: ["keyword", "isEnabled", "page", "pageSize"],
+  applicationDetail: ["applicationId"],
+  subscriptionOptions: [],
+  subscriptions: ["applicationId", "southboundNodeName", "logicalDeviceName", "deviceName", "mappingTemplateName", "isEnabled", "page", "pageSize"],
+  subscriptionDetail: ["applicationId", "subscriptionId"]
+};
 function createNorthboundToolDefinitions(deps) {
   return [
     defineGatewayTool({
       name: "gateway_query_northbound",
+      validateExtraKeys: true,
       title: "\u67E5\u8BE2\u5317\u5411\u5E94\u7528\u4E0E\u8BA2\u9605",
       description: "\u67E5\u8BE2\u7F51\u5173\u5317\u5411\u5E94\u7528\u5217\u8868/\u8BE6\u60C5\u3001\u53EF\u8BA2\u9605\u7684\u5357\u5411\u903B\u8F91\u8BBE\u5907\u9009\u9879\u3001\u4EE5\u53CA\u5317\u5411\u5E94\u7528\u7684\u8BBE\u5907\u8BA2\u9605\u5217\u8868\u3002",
       minScope: "readOnly",
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
       inputSchema: {
         target: targetSchema,
+        detail: configPageDetailSchema,
         resource: external_exports.enum(["applications", "applicationDetail", "subscriptionOptions", "subscriptions", "subscriptionDetail"]),
         applicationId: external_exports.number().int().positive().optional(),
         subscriptionId: external_exports.number().int().positive().optional(),
-        keyword: external_exports.string().optional(),
-        page: external_exports.number().int().min(1).default(1),
-        pageSize: external_exports.number().int().min(1).max(200).default(50)
+        keyword: external_exports.string().optional().describe("\u4EC5\u6309\u5E94\u7528\u540D\u79F0\u641C\u7D22\uFF0C\u8BA2\u9605\u8BF7\u4F7F\u7528\u4E0B\u9762\u7684\u4E13\u7528\u7B5B\u9009\u5B57\u6BB5"),
+        southboundNodeName: external_exports.string().min(1).optional(),
+        logicalDeviceName: external_exports.string().min(1).optional(),
+        deviceName: external_exports.string().min(1).optional().describe("\u5317\u5411\u8BBE\u5907\u6807\u8BC6"),
+        mappingTemplateName: external_exports.string().min(1).optional(),
+        isEnabled: external_exports.union([external_exports.boolean(), external_exports.array(external_exports.boolean()).min(1).max(2)]).optional().describe("\u8BA2\u9605\u53EF\u591A\u9009\uFF0C\u5E94\u7528\u5217\u8868\u53EA\u63A5\u53D7\u5355\u4E2A\u5E03\u5C14\u503C"),
+        page: external_exports.number().int().min(1).optional(),
+        pageSize: external_exports.number().int().min(1).max(200).optional()
       },
-      execute: ({ target, resource, applicationId, subscriptionId, keyword, page, pageSize }) => runGatewayRead(deps, target, (client) => {
+      execute: ({ target, detail, resource, ...params }) => runGatewayRead(deps, target, (client) => {
+        const allowed = queryFields[resource];
+        const invalid = Object.keys(params).filter((key) => !allowed.includes(key));
+        if (invalid.length) throw new Error(`${resource} \u4E0D\u652F\u6301 ${invalid.join("\u3001")}\uFF0C\u53EF\u7528\u5B57\u6BB5\u4E3A ${allowed.join("\u3001") || "\u65E0"}`);
+        const {
+          applicationId,
+          subscriptionId,
+          keyword,
+          page = 1,
+          pageSize = 50,
+          isEnabled,
+          southboundNodeName,
+          logicalDeviceName,
+          deviceName,
+          mappingTemplateName
+        } = params;
         switch (resource) {
           case "applications":
-            return client.northboundApplications({ keyword, page, pageSize });
+            if (Array.isArray(isEnabled)) throw new Error("\u5E94\u7528\u5217\u8868\u7684 isEnabled \u53EA\u63A5\u53D7\u5355\u4E2A\u5E03\u5C14\u503C");
+            return client.northboundApplications({ keyword, isEnabled, page, pageSize });
           case "applicationDetail":
             if (!applicationId) throw new Error("\u5FC5\u987B\u63D0\u4F9B applicationId");
             return client.getNorthboundApplication(applicationId);
@@ -40106,12 +41200,20 @@ function createNorthboundToolDefinitions(deps) {
             return client.subscriptionLogicalDevices();
           case "subscriptions":
             if (!applicationId) throw new Error("\u5FC5\u987B\u63D0\u4F9B applicationId");
-            return client.northboundSubscriptions(applicationId, { page, pageSize });
+            return client.northboundSubscriptions(applicationId, {
+              southboundNodeName,
+              logicalDeviceName,
+              deviceName,
+              mappingTemplateName,
+              isEnabled,
+              page,
+              pageSize
+            });
           case "subscriptionDetail":
             if (!applicationId || !subscriptionId) throw new Error("\u5FC5\u987B\u63D0\u4F9B applicationId \u4E0E subscriptionId");
             return client.getNorthboundSubscription(applicationId, subscriptionId);
         }
-      })
+      }).then((result) => pageView(result, detail))
     }),
     defineGatewayTool({
       name: "gateway_save_northbound_application",
@@ -40124,7 +41226,7 @@ function createNorthboundToolDefinitions(deps) {
         applicationId: external_exports.number().int().positive().optional().describe("\u4F20\u5165\u65F6\u4E3A\u4FEE\u6539\uFF0C\u7701\u7565\u4E3A\u65B0\u5EFA"),
         name: external_exports.string().min(1),
         description: external_exports.string().nullable().optional(),
-        pluginConfiguration: PluginConfigurationSchema,
+        pluginConfiguration: PluginConfigurationSchema.optional().describe("\u65B0\u5EFA\u5FC5\u586B\u3002\u66F4\u65B0\u65F6\u7701\u7565\u5219\u4FDD\u7559\uFF0C\u4F20\u5165\u65F6\u987B\u63D0\u4F9B\u5B8C\u6574\u63D2\u4EF6\u914D\u7F6E"),
         clearPassword: external_exports.boolean().default(false),
         version: external_exports.number().int().nonnegative().optional()
       },
@@ -40136,23 +41238,24 @@ function createNorthboundToolDefinitions(deps) {
         summary: `${applicationId ? `\u66F4\u65B0\u5317\u5411\u5E94\u7528 #${applicationId}` : "\u65B0\u5EFA\u5317\u5411\u5E94\u7528"}\uFF08${name}\uFF09`,
         call: async (client) => {
           if (!applicationId) {
+            if (!pluginConfiguration) throw new Error("\u65B0\u5EFA\u5317\u5411\u5E94\u7528\u5FC5\u987B\u63D0\u4F9B pluginConfiguration");
             return client.createNorthboundApplication({ name, description: description ?? null, pluginConfiguration });
           }
-          const ver = await resolveVersion(version2, () => client.getNorthboundApplication(applicationId));
-          return client.updateNorthboundApplication(applicationId, {
-            name,
-            description: description ?? null,
-            pluginConfiguration,
-            clearPassword,
-            version: ver
-          });
+          const update = await prepareUpdate(
+            applicationId,
+            version2,
+            { name, description, pluginConfiguration, clearPassword },
+            ["pluginConfiguration", "description", "filterNonNull", "filterValueChanged", "fullReportIntervalSeconds", "minReportIntervalSeconds"],
+            () => client.getNorthboundApplication(applicationId)
+          );
+          return client.updateNorthboundApplication(applicationId, { ...update.body, version: update.version });
         }
       })
     }),
     defineGatewayTool({
       name: "gateway_save_northbound_subscription",
       title: "\u4FDD\u5B58\u5317\u5411\u8BA2\u9605",
-      description: "\u521B\u5EFA/\u66F4\u65B0\u5355\u6761\u5317\u5411\u903B\u8F91\u8BBE\u5907\u8BA2\u9605\uFF0C\u6216\u6309\u5357\u5411\u8282\u70B9\u6279\u91CF\u8BA2\u9605\u5168\u90E8\u8BBE\u5907\u3002",
+      description: "\u521B\u5EFA\u6216\u66F4\u65B0\u5355\u6761\u8BA2\u9605\u3002\u6574\u8282\u70B9\u7528 subscribeNode\uFF0C\u4F20 applicationId\u3001southboundNodeId\u3001mappingTemplateId\uFF0C\u5DF2\u8BA2\u9605\u8BBE\u5907\u8DF3\u8FC7\uFF0C\u65B0\u8BA2\u9605\u542F\u7528\u3002\u8BF7\u6838\u5BF9\u5931\u8D25\u9879\u548C\u7F3A\u5931\u5B57\u6BB5\u3002",
       minScope: "configure",
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
       inputSchema: {
@@ -40164,7 +41267,7 @@ function createNorthboundToolDefinitions(deps) {
         southboundNodeId: external_exports.number().int().positive().optional(),
         mappingTemplateId: external_exports.number().int().positive(),
         deviceName: external_exports.string().optional().describe("\u5BF9\u5916\u8BBE\u5907\u6807\u8BC6\uFF0C\u4EC5\u542B\u5B57\u6BCD/\u6570\u5B57/\u4E0B\u5212\u7EBF"),
-        isEnabled: external_exports.boolean().default(true),
+        isEnabled: external_exports.boolean().optional(),
         version: external_exports.number().int().nonnegative().optional()
       },
       execute: ({ target, applicationId, mode, subscriptionId, logicalDeviceId, southboundNodeId, mappingTemplateId, deviceName, isEnabled, version: version2 }, context) => runAuditedGatewayWrite(deps, context, {
@@ -40172,10 +41275,14 @@ function createNorthboundToolDefinitions(deps) {
         requiredScope: "configure",
         toolName: "gateway_save_northbound_subscription",
         action: mode,
+        checkResult: mode === "subscribeNode" ? checkNodeSubscriptions : void 0,
         summary: mode === "subscribeNode" ? `\u5317\u5411\u5E94\u7528 #${applicationId} \u6279\u91CF\u8BA2\u9605\u5357\u5411\u8282\u70B9 #${southboundNodeId}` : `${mode === "updateOne" ? `\u66F4\u65B0\u8BA2\u9605 #${subscriptionId}` : `\u5317\u5411\u5E94\u7528 #${applicationId} \u65B0\u589E\u8BA2\u9605`}\uFF08${deviceName ?? ""}\uFF09`,
         call: async (client) => {
           if (mode === "subscribeNode") {
             if (!southboundNodeId) throw new Error("\u6309\u8282\u70B9\u8BA2\u9605\u5FC5\u987B\u63D0\u4F9B southboundNodeId");
+            if (subscriptionId || logicalDeviceId || deviceName !== void 0 || version2 !== void 0 || isEnabled === false) {
+              throw new Error("\u6574\u8282\u70B9\u8BA2\u9605\u4F1A\u4E3A\u672A\u8BA2\u9605\u8BBE\u5907\u521B\u5EFA\u542F\u7528\u7684\u8BA2\u9605\uFF0C\u4E0D\u80FD\u540C\u65F6\u6307\u5B9A\u5355\u6761\u8BA2\u9605\u53C2\u6570\u6216\u505C\u7528\u72B6\u6001");
+            }
             return client.subscribeNorthboundNode(applicationId, { southboundNodeId, mappingTemplateId });
           }
           if (!logicalDeviceId || !deviceName) {
@@ -40186,21 +41293,18 @@ function createNorthboundToolDefinitions(deps) {
               logicalDeviceId,
               mappingTemplateId,
               deviceName,
-              isEnabled
+              isEnabled: isEnabled ?? true
             });
           }
           if (!subscriptionId) throw new Error("\u66F4\u65B0\u8BA2\u9605\u5FC5\u987B\u63D0\u4F9B subscriptionId");
-          const ver = await resolveVersion(
+          const update = await prepareUpdate(
+            subscriptionId,
             version2,
+            { logicalDeviceId, mappingTemplateId, deviceName, isEnabled },
+            ["isEnabled"],
             () => client.getNorthboundSubscription(applicationId, subscriptionId)
           );
-          return client.updateNorthboundSubscription(applicationId, subscriptionId, {
-            logicalDeviceId,
-            mappingTemplateId,
-            deviceName,
-            isEnabled,
-            version: ver
-          });
+          return client.updateNorthboundSubscription(applicationId, subscriptionId, { ...update.body, version: update.version });
         }
       })
     }),
@@ -40305,11 +41409,11 @@ function createNorthboundToolDefinitions(deps) {
 // src/tools/southbound.ts
 var PointPayloadSchema = external_exports.object({
   name: external_exports.string().min(1).describe("\u70B9\u4F4D\u540D\u79F0\uFF08\u5EFA\u8BAE\u4E2D\u6587\u8BED\u4E49\u540D\uFF09"),
-  isEnabled: external_exports.boolean().default(true),
-  readEnabled: external_exports.boolean().default(true),
-  writeEnabled: external_exports.boolean().default(false),
+  isEnabled: external_exports.boolean().optional(),
+  readEnabled: external_exports.boolean().optional(),
+  writeEnabled: external_exports.boolean().optional(),
   pluginConfiguration: PluginConfigurationSchema.nullable().optional(),
-  dataType: external_exports.enum(["boolean", "int16", "uint16", "int32", "uint32", "int64", "uint64", "float", "double", "string", "bytes"]).default("float"),
+  dataType: external_exports.enum(["boolean", "int16", "uint16", "int32", "uint32", "int64", "uint64", "float", "double", "string", "bytes"]).optional(),
   multiplier: external_exports.number().nullable().optional(),
   decimalPlaces: external_exports.number().int().nullable().optional(),
   unit: external_exports.string().nullable().optional(),
@@ -40318,6 +41422,7 @@ var PointPayloadSchema = external_exports.object({
   readExpression: external_exports.string().nullable().optional(),
   writeExpression: external_exports.string().nullable().optional()
 });
+var newPointDefaults = { isEnabled: true, readEnabled: true, writeEnabled: false, dataType: "float" };
 function createSouthboundToolDefinitions(deps) {
   return [
     defineGatewayTool({
@@ -40328,6 +41433,7 @@ function createSouthboundToolDefinitions(deps) {
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
       inputSchema: {
         target: targetSchema,
+        detail: configPageDetailSchema,
         resource: external_exports.enum(["nodes", "nodeDetail", "nodeRuntime", "devices", "deviceDetail", "points", "pointDetail"]),
         nodeId: external_exports.number().int().positive().optional(),
         deviceId: external_exports.number().int().positive().optional(),
@@ -40336,7 +41442,7 @@ function createSouthboundToolDefinitions(deps) {
         page: external_exports.number().int().min(1).default(1),
         pageSize: external_exports.number().int().min(1).max(200).default(50)
       },
-      execute: ({ target, resource, nodeId, deviceId, pointId, keyword, page, pageSize }) => runGatewayRead(deps, target, (client) => {
+      execute: ({ target, detail, resource, nodeId, deviceId, pointId, keyword, page, pageSize }) => runGatewayRead(deps, target, (client) => {
         switch (resource) {
           case "nodes":
             return client.southboundNodes({ keyword, page, pageSize });
@@ -40359,23 +41465,24 @@ function createSouthboundToolDefinitions(deps) {
             if (!pointId) throw new Error("\u5FC5\u987B\u63D0\u4F9B pointId");
             return client.getPoint(pointId);
         }
-      })
+      }).then((result) => pageView(result, detail))
     }),
     defineGatewayTool({
       name: "gateway_save_southbound_node",
       title: "\u4FDD\u5B58\u5357\u5411\u8282\u70B9",
-      description: "\u521B\u5EFA\u6216\u4FEE\u6539\u5357\u5411\u8282\u70B9\u914D\u7F6E\uFF1B\u4FEE\u6539\u65F6\u7701\u7565 version \u4F1A\u81EA\u52A8\u8BFB\u53D6\u6700\u65B0\u4FEE\u8BA2\u53F7\u3002",
+      description: "\u521B\u5EFA\u6216\u4FEE\u6539\u5357\u5411\u8282\u70B9\u3002\u8282\u70B9\u7EA7\u8F6E\u8BE2\u65B0\u5EFA\u5FC5\u586B\u5468\u671F\uFF0C\u66F4\u65B0\u7701\u7565\u5219\u4FDD\u7559\uFF0C\u5176\u4ED6\u8C03\u5EA6\u65B9\u5F0F\u4E0D\u586B\u3002\u4FEE\u6539\u65F6\u4F20\u6240\u89C1\u7248\u672C\u3002",
       minScope: "configure",
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
       inputSchema: {
         target: targetSchema,
         nodeId: external_exports.number().int().positive().optional().describe("\u4F20\u5165\u65F6\u4E3A\u4FEE\u6539\uFF0C\u7701\u7565\u4E3A\u65B0\u5EFA"),
         name: external_exports.string().min(1),
-        pluginConfiguration: PluginConfigurationSchema,
-        isEnabled: external_exports.boolean().default(true),
-        timeoutMilliseconds: external_exports.number().int().positive().default(5e3),
-        retryCount: external_exports.number().int().min(0).default(3),
-        retryDelayMilliseconds: external_exports.number().int().min(0).default(1e3),
+        pluginConfiguration: PluginConfigurationSchema.optional().describe("\u65B0\u5EFA\u5FC5\u586B\u3002\u66F4\u65B0\u65F6\u7701\u7565\u5219\u4FDD\u7559\uFF0C\u4F20\u5165\u65F6\u987B\u63D0\u4F9B\u5B8C\u6574\u63D2\u4EF6\u914D\u7F6E"),
+        collectionIntervalMilliseconds: intervalSchema.nullish().describe("\u8282\u70B9\u7EA7\u8F6E\u8BE2\u5468\u671F\uFF0C\u4FEE\u6539\u5F71\u54CD\u672C\u8282\u70B9\u5168\u90E8\u8BBE\u5907"),
+        isEnabled: external_exports.boolean().optional(),
+        timeoutMilliseconds: external_exports.number().int().positive().optional(),
+        retryCount: external_exports.number().int().min(0).optional(),
+        retryDelayMilliseconds: external_exports.number().int().min(0).optional(),
         version: external_exports.number().int().nonnegative().optional()
       },
       execute: ({ target, nodeId, version: version2, ...body }, context) => runAuditedGatewayWrite(deps, context, {
@@ -40385,18 +41492,60 @@ function createSouthboundToolDefinitions(deps) {
         action: nodeId ? "update" : "create",
         summary: `${nodeId ? `\u66F4\u65B0\u5357\u5411\u8282\u70B9 #${nodeId}` : "\u65B0\u5EFA\u5357\u5411\u8282\u70B9"}\uFF08${body.name}\uFF09`,
         call: async (client) => {
-          if (!nodeId) {
-            return client.createSouthboundNode(body);
+          if (!nodeId && !body.pluginConfiguration) throw new Error("\u65B0\u5EFA\u5357\u5411\u8282\u70B9\u5FC5\u987B\u63D0\u4F9B pluginConfiguration");
+          const update = nodeId ? await prepareUpdate(
+            nodeId,
+            version2,
+            body,
+            [
+              "pluginConfiguration",
+              "isEnabled",
+              "timeoutMilliseconds",
+              "retryCount",
+              "retryDelayMilliseconds",
+              "runtimePolicy",
+              "collectionIntervalMilliseconds"
+            ],
+            () => client.getSouthboundNode(nodeId),
+            (row, key) => key === "collectionIntervalMilliseconds" ? row[key] ?? null : row[key]
+          ) : void 0;
+          const input2 = update?.body ?? body;
+          const { pluginId } = PluginConfigurationSchema.parse(input2.pluginConfiguration);
+          const mode = schedule(await southboundCapabilities(client), pluginId);
+          const interval = input2.collectionIntervalMilliseconds;
+          if (mode === "node-batch" && !intervalSchema.safeParse(interval).success) {
+            throw new Error("\u8282\u70B9\u8F6E\u8BE2\u5FC5\u987B\u63D0\u4F9B 1000\uFF5E86400000 \u6BEB\u79D2\u7684\u8282\u70B9\u91C7\u96C6\u5468\u671F");
           }
-          const currentVersion = await resolveVersion(version2, () => client.getSouthboundNode(nodeId));
-          return client.updateSouthboundNode(nodeId, { ...body, version: currentVersion });
+          if (mode !== "node-batch" && interval != null) throw new Error("\u8BE5\u63D2\u4EF6\u4E0D\u63A5\u53D7\u8282\u70B9\u91C7\u96C6\u5468\u671F");
+          if (!nodeId || !update) return client.createSouthboundNode({
+            isEnabled: true,
+            timeoutMilliseconds: 5e3,
+            retryCount: 3,
+            retryDelayMilliseconds: 1e3,
+            ...body
+          });
+          const saved = await client.updateSouthboundNode(nodeId, { ...input2, version: update.version });
+          if (mode !== "node-batch") return saved;
+          try {
+            const current = await client.getSouthboundNode(nodeId);
+            const check2 = external_exports.object({
+              id: external_exports.literal(nodeId),
+              version: external_exports.number(),
+              name: external_exports.string(),
+              collectionIntervalMilliseconds: intervalSchema
+            }).parse(current);
+            if (check2.version !== saved.version || check2.version <= update.version || check2.name !== body.name.trim() || check2.collectionIntervalMilliseconds !== interval) throw new Error();
+            return current;
+          } catch {
+            throw new Error(`\u8282\u70B9 #${nodeId} \u5DF2\u63D0\u4EA4\uFF0C\u56DE\u67E5\u672A\u80FD\u786E\u8BA4\u7248\u672C\u3001\u540D\u79F0\u6216\u5468\u671F\uFF0C\u8BF7\u91CD\u65B0\u67E5\u8BE2\uFF0C\u52FF\u91CD\u590D\u5199\u5165`);
+          }
         }
       })
     }),
     defineGatewayTool({
       name: "gateway_save_logical_device",
       title: "\u4FDD\u5B58\u903B\u8F91\u8BBE\u5907",
-      description: "\u5728\u6307\u5B9A\u5357\u5411\u8282\u70B9\u4E0B\u521B\u5EFA\u6216\u4FEE\u6539\u903B\u8F91\u8BBE\u5907\u3002",
+      description: "\u5728\u6307\u5B9A\u5357\u5411\u8282\u70B9\u4E0B\u521B\u5EFA\u6216\u4FEE\u6539\u5355\u53F0\u903B\u8F91\u8BBE\u5907\u3002\u6279\u91CF\u6539\u91C7\u96C6\u5468\u671F\u7528 gateway_set_collection_interval\uFF0C\u6279\u91CF\u542F\u7528\u7528 gateway_batch_enable\u3002",
       minScope: "configure",
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
       inputSchema: {
@@ -40404,8 +41553,8 @@ function createSouthboundToolDefinitions(deps) {
         nodeId: external_exports.number().int().positive(),
         deviceId: external_exports.number().int().positive().optional().describe("\u4F20\u5165\u65F6\u4E3A\u4FEE\u6539\uFF0C\u7701\u7565\u4E3A\u65B0\u5EFA"),
         name: external_exports.string().min(1),
-        collectionIntervalMilliseconds: external_exports.number().int().positive().default(5e3),
-        isEnabled: external_exports.boolean().default(true),
+        collectionIntervalMilliseconds: intervalSchema.nullish().describe("\u8BBE\u5907\u7EA7\u8F6E\u8BE2\u65B0\u5EFA\u5FC5\u586B\uFF0C\u8282\u70B9\u7EA7\u8F6E\u8BE2\u4E0E\u4E8B\u4EF6\u9A71\u52A8\u7559\u7A7A"),
+        isEnabled: external_exports.boolean().optional(),
         pluginConfiguration: PluginConfigurationSchema.nullable().optional(),
         description: external_exports.string().nullable().optional(),
         version: external_exports.number().int().nonnegative().optional()
@@ -40417,11 +41566,25 @@ function createSouthboundToolDefinitions(deps) {
         action: deviceId ? "update" : "create",
         summary: `${deviceId ? `\u66F4\u65B0\u903B\u8F91\u8BBE\u5907 #${deviceId}` : `\u5728\u8282\u70B9 #${nodeId} \u65B0\u5EFA\u903B\u8F91\u8BBE\u5907`}\uFF08${body.name}\uFF09`,
         call: async (client) => {
-          if (!deviceId) {
-            return client.createLogicalDevice(nodeId, body);
+          const update = deviceId ? await prepareUpdate(
+            deviceId,
+            version2,
+            body,
+            ["collectionIntervalMilliseconds", "isEnabled", "pluginConfiguration", "description"],
+            () => client.getLogicalDevice(nodeId, deviceId)
+          ) : void 0;
+          const input2 = update?.body ?? body;
+          const mode = await nodeSchedule(client, nodeId);
+          if (input2.collectionIntervalMilliseconds != null) requireDevicePolling(mode);
+          if (mode === "device" && !intervalSchema.safeParse(input2.collectionIntervalMilliseconds).success) {
+            throw new Error("\u8BBE\u5907\u7EA7\u8F6E\u8BE2\u5FC5\u987B\u63D0\u4F9B 1000\uFF5E86400000 \u6BEB\u79D2\u7684\u8BBE\u5907\u91C7\u96C6\u5468\u671F");
           }
-          const currentVersion = await resolveVersion(version2, () => client.getLogicalDevice(nodeId, deviceId));
-          return client.updateLogicalDevice(nodeId, deviceId, { ...body, version: currentVersion });
+          if (!deviceId || !update) return client.createLogicalDevice(nodeId, {
+            isEnabled: true,
+            ...body,
+            collectionIntervalMilliseconds: body.collectionIntervalMilliseconds ?? null
+          });
+          return client.updateLogicalDevice(nodeId, deviceId, { ...input2, version: update.version });
         }
       })
     }),
@@ -40450,15 +41613,21 @@ function createSouthboundToolDefinitions(deps) {
         call: async (client) => {
           if (mode === "batchCreate") {
             if (!points?.length) throw new Error("\u6279\u91CF\u5EFA\u70B9\u5FC5\u987B\u63D0\u4F9B points \u6570\u7EC4");
-            return client.batchCreatePoints(nodeId, deviceId, points);
+            return client.batchCreatePoints(nodeId, deviceId, points.map((p) => ({ ...newPointDefaults, ...p })));
           }
           if (!point) throw new Error("\u5FC5\u987B\u63D0\u4F9B point \u914D\u7F6E");
           if (mode === "createOne") {
-            return client.createPoint(nodeId, deviceId, point);
+            return client.createPoint(nodeId, deviceId, { ...newPointDefaults, ...point });
           }
           if (!pointId) throw new Error("\u66F4\u65B0\u70B9\u4F4D\u5FC5\u987B\u63D0\u4F9B pointId");
-          const currentVersion = await resolveVersion(version2, () => client.getPoint(pointId));
-          return client.updatePoint(nodeId, deviceId, pointId, { ...point, version: currentVersion });
+          const update = await prepareUpdate(
+            pointId,
+            version2,
+            point,
+            Object.keys(PointPayloadSchema.shape),
+            () => client.getPoint(pointId)
+          );
+          return client.updatePoint(nodeId, deviceId, pointId, { ...update.body, version: update.version });
         }
       })
     }),
@@ -40580,7 +41749,7 @@ function createSouthboundToolDefinitions(deps) {
     defineGatewayTool({
       name: "gateway_write_point",
       title: "\u5411\u73B0\u573A\u8BBE\u5907\u5199\u5165\u70B9\u4F4D",
-      description: "\u5411\u73B0\u573A\u771F\u5B9E\u8BBE\u5907\u6D4B\u8BD5\u5199\u5165\u5355\u4E2A\u70B9\u4F4D\u5E76\u771F\u5B9E\u56DE\u8BFB\uFF08\u9AD8\u98CE\u9669\u7269\u7406\u5199\u5165\uFF0C\u9700\u8981 full \u6743\u9650\u4E14\u5F3A\u5236\u4EBA\u5DE5\u786E\u8BA4\uFF09\u3002",
+      description: "\u5411\u73B0\u573A\u771F\u5B9E\u8BBE\u5907\u6D4B\u8BD5\u5199\u5165\u5355\u4E2A\u70B9\u4F4D\uFF0C\u6309\u534F\u8BAE\u5199\u5165\u786E\u8BA4\u8FD4\u56DE\u5E76\u89E6\u53D1\u540E\u53F0\u5F02\u6B65\u56DE\u91C7\uFF08\u9AD8\u98CE\u9669\u7269\u7406\u5199\u5165\uFF0C\u9700\u8981 full \u6743\u9650\u4E14\u5F3A\u5236\u4EBA\u5DE5\u786E\u8BA4\uFF09\u3002",
       minScope: "full",
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
       inputSchema: {
@@ -40622,9 +41791,41 @@ function createSouthboundToolDefinitions(deps) {
 // src/tools/variable-template.ts
 var ControlTargetSchema = external_exports.object({
   commandPointId: external_exports.number().int().positive(),
-  variableValue: external_exports.unknown(),
-  writeValue: external_exports.unknown()
+  passThrough: external_exports.boolean().optional().describe("\u539F\u503C\u900F\u4F20\u65F6\u8BBE\u4E3A true\uFF0C\u5355\u72EC\u9009\u62E9\u4E00\u4E2A\u547D\u4EE4\u70B9\u4F4D\uFF0C\u7701\u7565 variableValue \u548C writeValue"),
+  variableValue: external_exports.unknown().optional(),
+  writeValue: external_exports.unknown().optional()
 });
+var variableFields = {
+  name: external_exports.string().min(1),
+  dataType: external_exports.enum(["boolean", "int16", "uint16", "int32", "uint32", "int64", "uint64", "float", "double", "string"]).optional(),
+  updateMode: external_exports.enum(["change", "interval", "intervalOrChange"]).optional(),
+  intervalMilliseconds: external_exports.number().int().min(100).max(864e5).nullable().optional(),
+  expression: external_exports.string().optional(),
+  isEnabled: external_exports.boolean().optional(),
+  historyEnabled: external_exports.boolean().optional(),
+  unit: external_exports.string().nullable().optional(),
+  description: external_exports.string().nullable().optional(),
+  statePointId: external_exports.number().int().positive().nullable().optional(),
+  controlTargets: external_exports.array(ControlTargetSchema).optional()
+};
+function storedJson(value) {
+  if (typeof value !== "string") throw new Error("\u7F51\u5173\u672A\u8FD4\u56DE\u539F JSON \u914D\u7F6E\uFF0C\u5DF2\u53D6\u6D88\u66F4\u65B0");
+  return JSON.parse(value);
+}
+function variableField(row, key) {
+  if (key !== "controlTargets") return row[key];
+  const targets2 = external_exports.array(external_exports.object({
+    commandPointId: external_exports.number().int().positive(),
+    passThrough: external_exports.boolean().optional(),
+    variableValueJson: external_exports.string().nullish(),
+    writeValueJson: external_exports.string().nullish()
+  })).parse(row.controlTargets);
+  return targets2.map((item) => item.passThrough ? { commandPointId: item.commandPointId, passThrough: true } : {
+    commandPointId: item.commandPointId,
+    variableValue: storedJson(item.variableValueJson),
+    writeValue: storedJson(item.writeValueJson)
+  });
+}
 var MappingFieldSchema = external_exports.object({
   southboundPointName: external_exports.string().min(1),
   northboundFieldName: external_exports.string().min(1),
@@ -40648,6 +41849,7 @@ function createVariableAndTemplateToolDefinitions(deps) {
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
       inputSchema: {
         target: targetSchema,
+        detail: configPageDetailSchema,
         id: external_exports.number().int().positive().optional().describe("\u4F20\u5165\u65F6\u8BFB\u53D6\u8BE6\u60C5\uFF1B\u7701\u7565\u65F6\u5217\u8868\u67E5\u8BE2"),
         logicalDeviceId: external_exports.number().int().positive().optional(),
         keyword: external_exports.string().optional(),
@@ -40655,55 +41857,56 @@ function createVariableAndTemplateToolDefinitions(deps) {
         page: external_exports.number().int().min(1).default(1),
         pageSize: external_exports.number().int().min(1).max(200).default(50)
       },
-      execute: ({ target, id, logicalDeviceId, keyword, isEnabled, page, pageSize }) => runGatewayRead(
+      execute: ({ target, detail, id: id2, logicalDeviceId, keyword, isEnabled, page, pageSize }) => runGatewayRead(
         deps,
         target,
-        (client) => id ? client.getMemoryVariable(id) : client.memoryVariables({ logicalDeviceId, keyword, isEnabled, page, pageSize })
-      )
+        (client) => id2 ? client.getMemoryVariable(id2) : client.memoryVariables({ logicalDeviceId, keyword, isEnabled, page, pageSize })
+      ).then((result) => pageView(result, detail))
     }),
     defineGatewayTool({
       name: "gateway_save_memory_variable",
       title: "\u4FDD\u5B58\u5185\u5B58\u53D8\u91CF",
-      description: "\u521B\u5EFA\u6216\u5168\u91CF\u66F4\u65B0\u5185\u5B58\u53D8\u91CF\uFF1B\u66F4\u65B0\u65F6\u6CE8\u610F\u63A7\u5236\u76EE\u6807\u9700\u5168\u91CF\u4F20\u5165\u4EE5\u514D\u88AB\u6E05\u7A7A\u3002",
+      description: "\u521B\u5EFA\u6216\u66F4\u65B0\u5185\u5B58\u53D8\u91CF\u3002\u7701\u7565 controlTargets \u4FDD\u7559\u539F\u76EE\u6807\uFF0C\u4F20\u5165\u6570\u7EC4\u6574\u4F53\u66FF\u6362\uFF0C\u7A7A\u6570\u7EC4\u6E05\u7A7A\u3002\u539F\u503C\u900F\u4F20\u4F7F\u7528\u5355\u4E2A passThrough \u76EE\u6807\uFF0CHTTP \u53EA\u5199\u70B9\u53EF\u5C06 statePointId \u8BBE\u4E3A null\uFF0C\u6309\u5382\u5BB6\u5E94\u7B54\u786E\u8BA4\u3002",
       minScope: "configure",
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
       inputSchema: {
         target: targetSchema,
         id: external_exports.number().int().positive().optional().describe("\u4F20\u5165\u65F6\u4E3A\u4FEE\u6539\uFF0C\u7701\u7565\u4E3A\u65B0\u5EFA"),
-        name: external_exports.string().min(1),
         logicalDeviceId: external_exports.number().int().positive(),
-        dataType: external_exports.enum(["boolean", "int16", "uint16", "int32", "uint32", "int64", "uint64", "float", "double", "string"]).default("double"),
-        updateMode: external_exports.enum(["change", "interval", "intervalOrChange"]).default("change"),
-        intervalMilliseconds: external_exports.number().int().min(100).max(864e5).nullable().optional(),
-        expression: external_exports.string().default(""),
-        isEnabled: external_exports.boolean().default(true),
-        historyEnabled: external_exports.boolean().default(false),
-        unit: external_exports.string().nullable().optional(),
-        description: external_exports.string().nullable().optional(),
-        statePointId: external_exports.number().int().positive().nullable().optional(),
-        controlTargets: external_exports.array(ControlTargetSchema).optional(),
+        ...variableFields,
         version: external_exports.number().int().nonnegative().optional()
       },
-      execute: ({ target, id, version: version2, ...body }, context) => runAuditedGatewayWrite(deps, context, {
+      execute: ({ target, id: id2, version: version2, ...body }, context) => runAuditedGatewayWrite(deps, context, {
         target,
         requiredScope: "configure",
         toolName: "gateway_save_memory_variable",
-        action: id ? "update" : "create",
-        summary: `${id ? `\u66F4\u65B0\u5185\u5B58\u53D8\u91CF #${id}` : "\u65B0\u5EFA\u5185\u5B58\u53D8\u91CF"}\uFF08${body.name}\uFF09`,
+        action: id2 ? "update" : "create",
+        summary: `${id2 ? `\u66F4\u65B0\u5185\u5B58\u53D8\u91CF #${id2}` : "\u65B0\u5EFA\u5185\u5B58\u53D8\u91CF"}\uFF08${body.name}\uFF09`,
         call: async (client) => {
-          const payload = {
-            ...body,
-            intervalMilliseconds: body.intervalMilliseconds ?? null,
-            unit: body.unit ?? null,
-            description: body.description ?? null,
-            statePointId: body.statePointId ?? null,
-            controlTargets: body.controlTargets ?? []
+          const defaults = {
+            dataType: "double",
+            updateMode: "change",
+            expression: "",
+            isEnabled: true,
+            historyEnabled: false,
+            intervalMilliseconds: null,
+            unit: null,
+            description: null,
+            statePointId: null,
+            controlTargets: []
           };
-          if (!id) {
-            return client.createMemoryVariable(payload);
+          if (!id2) {
+            return client.createMemoryVariable({ ...defaults, ...body });
           }
-          const ver = await resolveVersion(version2, () => client.getMemoryVariable(id));
-          return client.updateMemoryVariable(id, ver, payload);
+          const update = await prepareUpdate(
+            id2,
+            version2,
+            body,
+            Object.keys(defaults),
+            () => client.getMemoryVariable(id2),
+            variableField
+          );
+          return client.updateMemoryVariable(id2, update.version, update.body);
         }
       })
     }),
@@ -40731,15 +41934,15 @@ function createVariableAndTemplateToolDefinitions(deps) {
         }
         return `\u5373\u5C06\u5728\u7F51\u5173\u300C${gatewayName}\u300D\u6C38\u4E45\u5220\u9664${label}\uFF08\u4E0D\u53EF\u6062\u590D\uFF09\uFF0C\u8BF7\u786E\u8BA4\u662F\u5426\u7EE7\u7EED\u3002`;
       },
-      execute: ({ target, id, version: version2 }, context) => runAuditedGatewayWrite(deps, context, {
+      execute: ({ target, id: id2, version: version2 }, context) => runAuditedGatewayWrite(deps, context, {
         target,
         requiredScope: "full",
         toolName: "gateway_delete_memory_variable",
         action: "delete",
-        summary: `\u5220\u9664\u5185\u5B58\u53D8\u91CF #${id}`,
+        summary: `\u5220\u9664\u5185\u5B58\u53D8\u91CF #${id2}`,
         call: async (client) => {
-          const ver = await resolveVersion(version2, () => client.getMemoryVariable(id));
-          return client.deleteMemoryVariable(id, ver);
+          const ver = await resolveVersion(version2, () => client.getMemoryVariable(id2));
+          return client.deleteMemoryVariable(id2, ver);
         }
       })
     }),
@@ -40751,34 +41954,35 @@ function createVariableAndTemplateToolDefinitions(deps) {
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
       inputSchema: {
         target: targetSchema,
+        detail: configPageDetailSchema,
         templateId: external_exports.number().int().positive().optional(),
         keyword: external_exports.string().optional(),
         page: external_exports.number().int().min(1).default(1),
         pageSize: external_exports.number().int().min(1).max(200).default(50)
       },
-      execute: ({ target, templateId, keyword, page, pageSize }) => runGatewayRead(
+      execute: ({ target, detail, templateId, keyword, page, pageSize }) => runGatewayRead(
         deps,
         target,
         (client) => templateId ? client.getMappingTemplate(templateId) : client.mappingTemplates({ keyword, page, pageSize })
-      )
+      ).then((result) => pageView(result, detail))
     }),
     defineGatewayTool({
       name: "gateway_save_mapping_template",
       title: "\u4FDD\u5B58\u5B57\u6BB5\u6620\u5C04\u6A21\u677F",
-      description: "\u539F\u5B50\u521B\u5EFA\u6216\u6574\u4F53\u66F4\u65B0\u5B57\u6BB5\u6620\u5C04\u6A21\u677F\uFF08\u542B\u4E94\u7C7B\u62A5\u6587\u6A21\u677F\u3001\u5B57\u6BB5\u4E0E\u53CC\u5411\u503C\u6620\u5C04\uFF09\u3002",
+      description: "\u521B\u5EFA\u6216\u66F4\u65B0\u5B57\u6BB5\u6620\u5C04\u6A21\u677F\u3002\u66F4\u65B0\u65F6\u7701\u7565 fields \u4FDD\u7559\u5B57\u6BB5\u548C\u503C\u6620\u5C04\uFF0C\u4F20\u5165\u65F6\u6574\u4F53\u66FF\u6362\uFF0C\u7A7A\u6570\u7EC4\u8868\u793A\u6E05\u7A7A\u3002\u7701\u7565\u7684\u62A5\u6587\u6A21\u677F\u4FDD\u7559\u539F\u503C\u3002",
       minScope: "configure",
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
       inputSchema: {
         target: targetSchema,
-        templateId: external_exports.number().int().positive().optional().describe("\u4F20\u5165\u65F6\u8C03\u7528 PUT /definition \u66F4\u65B0\uFF0C\u7701\u7565\u8C03\u7528 POST /definition \u65B0\u5EFA"),
+        templateId: external_exports.number().int().positive().optional().describe("\u4F20\u5165\u65F6\u66F4\u65B0\uFF0C\u7701\u7565\u65F6\u65B0\u5EFA"),
         name: external_exports.string().min(1).describe("\u7269\u6A21\u578B\u540D\u79F0\uFF08\u5EFA\u8BAE\u4E2D\u6587\u8BBE\u5907\u7C7B\u578B\u540D\uFF09"),
         description: external_exports.string().nullable().optional(),
-        dataTemplate: external_exports.record(external_exports.string(), external_exports.unknown()).default({}),
-        controlTemplate: external_exports.record(external_exports.string(), external_exports.unknown()).default({}),
-        controlResponseTemplate: external_exports.record(external_exports.string(), external_exports.unknown()).default({}),
-        queryTemplate: external_exports.record(external_exports.string(), external_exports.unknown()).default({}),
-        queryResponseTemplate: external_exports.record(external_exports.string(), external_exports.unknown()).default({}),
-        fields: external_exports.array(MappingFieldSchema).default([]),
+        dataTemplate: external_exports.record(external_exports.string(), external_exports.unknown()).optional(),
+        controlTemplate: external_exports.record(external_exports.string(), external_exports.unknown()).optional(),
+        controlResponseTemplate: external_exports.record(external_exports.string(), external_exports.unknown()).optional(),
+        queryTemplate: external_exports.record(external_exports.string(), external_exports.unknown()).optional(),
+        queryResponseTemplate: external_exports.record(external_exports.string(), external_exports.unknown()).optional(),
+        fields: external_exports.array(MappingFieldSchema).optional(),
         version: external_exports.number().int().nonnegative().optional()
       },
       execute: ({ target, templateId, version: version2, ...body }, context) => runAuditedGatewayWrite(deps, context, {
@@ -40786,17 +41990,29 @@ function createVariableAndTemplateToolDefinitions(deps) {
         requiredScope: "configure",
         toolName: "gateway_save_mapping_template",
         action: templateId ? "update" : "create",
-        summary: `${templateId ? `\u66F4\u65B0\u5B57\u6BB5\u6620\u5C04\u6A21\u677F #${templateId}` : "\u65B0\u5EFA\u5B57\u6BB5\u6620\u5C04\u6A21\u677F"}\uFF08${body.name}\uFF0C${body.fields.length} \u4E2A\u5B57\u6BB5\uFF09`,
+        summary: `${templateId ? `\u66F4\u65B0\u5B57\u6BB5\u6620\u5C04\u6A21\u677F #${templateId}` : "\u65B0\u5EFA\u5B57\u6BB5\u6620\u5C04\u6A21\u677F"}\uFF08${body.name}\uFF09`,
         call: async (client) => {
-          const payload = {
-            ...body,
-            description: body.description ?? null
+          const defaults = {
+            description: null,
+            dataTemplate: {},
+            controlTemplate: {},
+            controlResponseTemplate: {},
+            queryTemplate: {},
+            queryResponseTemplate: {}
           };
           if (!templateId) {
-            return client.createMappingTemplateDefinition(payload);
+            return client.createMappingTemplateDefinition({ ...defaults, fields: [], ...body });
           }
-          const ver = await resolveVersion(version2, () => client.getMappingTemplate(templateId));
-          return client.updateMappingTemplateDefinition(templateId, { ...payload, version: ver });
+          const update = await prepareUpdate(
+            templateId,
+            version2,
+            body,
+            Object.keys(defaults),
+            () => client.getMappingTemplate(templateId),
+            (row, key) => key === "description" ? row.description : storedJson(row[key + "Json"])
+          );
+          const payload = { ...update.body, version: update.version };
+          return body.fields === void 0 ? client.updateMappingTemplate(templateId, payload) : client.updateMappingTemplateDefinition(templateId, payload);
         }
       })
     }),
@@ -40839,11 +42055,924 @@ function createVariableAndTemplateToolDefinitions(deps) {
   ];
 }
 
+// src/tools/device-configuration.ts
+var configId = external_exports.number().int().positive();
+var rowIdentity = { id: configId, version: external_exports.number().int().nonnegative() };
+var namedRow = { ...rowIdentity, name: external_exports.string() };
+var enabledRow = { ...namedRow, isEnabled: external_exports.boolean() };
+var sourceType = external_exports.enum(["point", "memoryVariable"]);
+var pointSchema2 = external_exports.object({
+  ...enabledRow,
+  logicalDeviceId: configId,
+  address: external_exports.string().nullish(),
+  readEnabled: external_exports.boolean(),
+  writeEnabled: external_exports.boolean(),
+  dataType: external_exports.string(),
+  unit: external_exports.string().nullish(),
+  multiplier: external_exports.number().nullish(),
+  offset: external_exports.number().nullish(),
+  pluginConfiguration: external_exports.object({ values: external_exports.object({ field: external_exports.string().optional() }) }).nullish()
+});
+var variableRow = external_exports.object({ ...rowIdentity, logicalDeviceId: configId });
+var variableSchema = external_exports.object({
+  ...enabledRow,
+  logicalDeviceId: configId,
+  historyEnabled: external_exports.boolean(),
+  dataType: external_exports.string(),
+  expression: external_exports.string(),
+  dependencies: external_exports.array(external_exports.object({ sourceType, sourceId: configId, sourcePath: external_exports.string() })),
+  statePointId: configId.nullish(),
+  controlTargets: external_exports.array(external_exports.object({
+    commandPointId: configId,
+    passThrough: external_exports.boolean().optional(),
+    variableValueJson: external_exports.string().nullish(),
+    writeValueJson: external_exports.string().nullish()
+  }))
+});
+var subscriptionSchema = external_exports.object({
+  ...rowIdentity,
+  northboundApplicationId: configId,
+  logicalDeviceId: configId,
+  isEnabled: external_exports.boolean(),
+  deviceName: external_exports.string(),
+  mappingTemplateId: configId
+});
+var templateSchema = external_exports.object({
+  ...namedRow,
+  fields: external_exports.array(external_exports.object({
+    ...rowIdentity,
+    southboundPointName: external_exports.string(),
+    northboundFieldName: external_exports.string(),
+    sourceType,
+    allowControl: external_exports.boolean(),
+    allowReporting: external_exports.boolean(),
+    valueMappings: external_exports.array(external_exports.object({ ...rowIdentity, southboundValueJson: external_exports.string(), northboundValueJson: external_exports.string() }))
+  }))
+});
+function decodeValues(field) {
+  return field.valueMappings.map((v) => ({
+    southboundValue: JSON.parse(v.southboundValueJson),
+    northboundValue: JSON.parse(v.northboundValueJson)
+  }));
+}
+async function readSubscriptions(client) {
+  const apps = await allRows((page, pageSize) => client.northboundApplications({ page, pageSize }), external_exports.object(enabledRow), (a) => a.id);
+  const groups = await mapLimited(apps, async (app) => {
+    const rows = await allRows((page, pageSize) => client.northboundSubscriptions(app.id, { page, pageSize }), subscriptionSchema, (s) => s.id);
+    if (rows.some((s) => s.northboundApplicationId !== app.id)) throw new Error("\u8BA2\u9605\u4E0E\u6240\u5C5E\u5E94\u7528\u4E0D\u4E00\u81F4");
+    return rows.map((s) => ({ ...s, applicationName: app.name, applicationEnabled: app.isEnabled }));
+  });
+  return groups.flat();
+}
+var deviceSelection = { nodeId: configId.optional(), logicalDeviceIds: external_exports.array(configId).min(1).optional() };
+async function readConfiguration(client, selection2, reverse = false) {
+  const { devices } = await inventory(client, { detail: "detail" });
+  const owners = new Map(devices.map((d) => [d.id, d]));
+  const requested = new Set(selection2.logicalDeviceIds);
+  const selected = devices.filter((d) => (!selection2.nodeId || d.node.id === selection2.nodeId) && (!requested.size || requested.has(d.id)));
+  if (!selected.length || requested.size && selected.length !== requested.size) throw new Error("\u6307\u5B9A\u7684\u8BBE\u5907\u4E0D\u5B58\u5728\u6216\u4E0D\u5C5E\u4E8E\u6240\u9009\u8282\u70B9");
+  const ids = new Set(selected.map((d) => d.id));
+  const capabilities = await southboundCapabilities(client);
+  const points = (await mapLimited(selected, async (device) => {
+    const rows = await allRows((page, pageSize) => client.points(device.node.id, device.id, { page, pageSize }), pointSchema2, (p) => p.id);
+    if (rows.some((p) => p.logicalDeviceId !== device.id) || rows.length !== device.pointCount)
+      throw new Error(`\u8BBE\u5907 #${device.id} \u70B9\u4F4D\u6E05\u5355\u4E0E\u914D\u7F6E\u4E0D\u4E00\u81F4`);
+    return rows;
+  })).flat();
+  const logicalDeviceId = !reverse && selected.length === 1 ? selected[0].id : void 0;
+  const variableRows = await allRows((page, pageSize) => client.memoryVariables({ logicalDeviceId, page, pageSize }), variableRow, (v) => v.id);
+  const details = await mapLimited(variableRows.filter((v) => reverse || ids.has(v.logicalDeviceId)), async (row) => {
+    const v = variableSchema.parse(await client.getMemoryVariable(row.id));
+    if (v.id !== row.id || v.version !== row.version || v.logicalDeviceId !== row.logicalDeviceId || !owners.has(v.logicalDeviceId))
+      throw new Error(`\u53D8\u91CF #${row.id} \u7684\u7248\u672C\u6216\u5F52\u5C5E\u53D1\u751F\u53D8\u5316\uFF0C\u8BF7\u91CD\u65B0\u67E5\u8BE2`);
+    return v;
+  });
+  if (!reverse) {
+    const local = new Set(points.map((p) => p.id));
+    const external = new Set(details.flatMap((v) => v.dependencies.filter((d) => d.sourceType === "point" && !local.has(d.sourceId)).map((d) => d.sourceId)));
+    const sources = await mapLimited([...external], async (pointId) => {
+      try {
+        const p = pointSchema2.parse(await client.getPoint(pointId));
+        if (p.id !== pointId) throw new Error("\u8DE8\u8BBE\u5907\u70B9\u4F4D\u6807\u8BC6\u4E0D\u5339\u914D");
+        return p;
+      } catch (error62) {
+        if (error62 instanceof GatewayError && error62.status === 404 && error62.code === "RESOURCE_NOT_FOUND") return null;
+        throw error62;
+      }
+    });
+    for (const p of sources) if (p) points.push(p);
+  }
+  const items = points.map(({ pluginConfiguration, ...p }) => {
+    const owner = owners.get(p.logicalDeviceId);
+    if (!owner) throw new Error(`\u70B9\u4F4D #${p.id} \u7684\u6240\u5C5E\u8BBE\u5907\u4E0D\u5728\u6E05\u5355\u5185`);
+    const pluginId = owner.node.pluginConfiguration?.pluginId;
+    const ack = pluginId && capabilities.get(pluginId.toLowerCase())?.includes("write-only-ack");
+    return {
+      ...p,
+      address: p.address || pluginConfiguration?.values.field,
+      nodeId: owner.node.id,
+      nodeName: owner.node.name,
+      deviceName: owner.name,
+      deviceEnabled: owner.isEnabled,
+      nodeEnabled: owner.node.isEnabled,
+      pluginId,
+      confirmation: !p.writeEnabled ? null : p.readEnabled ? "readback" : ack ? "manufacturerAck" : "unknown"
+    };
+  });
+  const pointById = new Map(items.map((p) => [p.id, p]));
+  const variables = details.map((v) => ({
+    ...v,
+    nodeId: owners.get(v.logicalDeviceId).node.id,
+    controlTargets: v.controlTargets.map((t) => ({
+      commandPointId: t.commandPointId,
+      confirmation: pointById.get(t.commandPointId)?.confirmation ?? "unknown",
+      passThrough: t.passThrough === true,
+      variableValue: t.passThrough ? void 0 : JSON.parse(t.variableValueJson ?? "null"),
+      writeValue: t.passThrough ? void 0 : JSON.parse(t.writeValueJson ?? "null")
+    }))
+  }));
+  const allSubscriptions = await readSubscriptions(client);
+  const relevant = allSubscriptions.filter((s) => reverse || ids.has(s.logicalDeviceId));
+  const templates = new Map(await mapLimited([...new Set(relevant.map((s) => s.mappingTemplateId))], async (templateId) => {
+    const template = templateSchema.parse(await client.getMappingTemplate(templateId));
+    if (template.id !== templateId) throw new Error("\u8BA2\u9605\u5F15\u7528\u7684\u6A21\u677F\u6807\u8BC6\u4E0D\u5339\u914D");
+    return [templateId, { ...template, fields: template.fields.map((f) => ({ ...f, valueMappings: decodeValues(f) })) }];
+  }));
+  const sourceIds = /* @__PURE__ */ new Map();
+  for (const p of items) sourceIds.set(`point/${p.logicalDeviceId}/${p.name}`, p.id);
+  for (const v of variables) sourceIds.set(`memoryVariable/${v.logicalDeviceId}/${v.name}`, v.id);
+  const subscriptions = relevant.map((s) => {
+    const template = templates.get(s.mappingTemplateId);
+    const fields = template.fields.map((f) => ({
+      ...f,
+      sourceId: sourceIds.get(`${f.sourceType}/${s.logicalDeviceId}/${f.southboundPointName}`) ?? null
+    }));
+    return { ...s, templateVersion: template.version, mappingTemplateName: template.name, fields };
+  });
+  const devicesInScope = selected.map((d) => ({
+    id: d.id,
+    version: d.version,
+    name: d.name,
+    isEnabled: d.isEnabled,
+    nodeId: d.node.id,
+    nodeName: d.node.name,
+    nodeEnabled: d.node.isEnabled,
+    pluginId: d.node.pluginConfiguration?.pluginId,
+    collectionIntervalMilliseconds: d.collectionIntervalMilliseconds,
+    effectiveCollectionIntervalMilliseconds: d.effectiveCollectionIntervalMilliseconds
+  }));
+  return { devices: devicesInScope, items, variables, subscriptions, allSubscriptions };
+}
+var latestPoint = external_exports.object({ pointId: configId, quality: external_exports.string(), businessValue: external_exports.unknown(), collectedAtUtc: external_exports.string().nullish(), errorCode: external_exports.string().nullish() });
+var latestVariable = external_exports.object({ id: configId, quality: external_exports.string(), value: external_exports.unknown(), computedAtUtc: external_exports.string().nullish(), errorCode: external_exports.string().nullish() });
+function profileTool(deps) {
+  return defineGatewayTool({
+    name: "gateway_get_device_profile",
+    title: "\u67E5\u8BE2\u8BBE\u5907\u914D\u7F6E\u4E0E\u63A7\u5236\u8DEF\u5F84",
+    description: "\u6309\u903B\u8F91\u8BBE\u5907 ID \u4E32\u8054\u6765\u6E90\u8282\u70B9\u3001\u70B9\u4F4D\u3001\u53D8\u91CF\u3001\u72B6\u6001\u4E0E\u547D\u4EE4\u70B9\u3001\u8BA2\u9605\u548C\u6A21\u677F\u503C\u6620\u5C04\u3002includeLatest \u53EA\u8BFB\u7F13\u5B58\u3002\u6309 sourceId\u3001statePointId\u3001commandPointId \u5BF9\u7167 items\u3002",
+    minScope: "readOnly",
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+    inputSchema: { target: targetSchema, logicalDeviceId: configId, includeLatest: external_exports.boolean().optional() },
+    execute: ({ target, logicalDeviceId, includeLatest }) => runGatewayRead(deps, target, async (client) => {
+      const { devices, items, subscriptions, variables } = await readConfiguration(client, { logicalDeviceIds: [logicalDeviceId] });
+      const device = devices[0];
+      if (!includeLatest) return { device, subscriptions, variables, items };
+      const points = (await mapLimited([...new Set(items.map((p) => p.logicalDeviceId))], (deviceId) => allRows((page, pageSize) => client.latestValues({ logicalDeviceId: deviceId, page, pageSize }), latestPoint, (p) => p.pointId))).flat();
+      const latest = await allRows((page, pageSize) => client.memoryVariableLatest({ logicalDeviceId, page, pageSize }), latestVariable, (v) => v.id);
+      return {
+        device,
+        subscriptions,
+        variables: variables.map((v) => ({ ...v, latest: latest.find((x) => x.id === v.id) ?? null })),
+        items: items.map((p) => ({ ...p, latest: points.find((x) => x.pointId === p.id) ?? null }))
+      };
+    })
+  });
+}
+
+// src/tools/configuration-analysis.ts
+var readAnnotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true };
+function dependencyPaths(config2, selected) {
+  const variables = new Map(config2.variables.map((v) => [v.id, v]));
+  const points = new Map(config2.items.map((p) => [p.id, p]));
+  const links = config2.subscriptions.flatMap((s) => s.fields.flatMap((f) => f.sourceId === null ? [] : [{
+    sourceType: f.sourceType,
+    sourceId: f.sourceId,
+    subscriptionId: s.id,
+    applicationId: s.northboundApplicationId,
+    field: f.northboundFieldName,
+    enabled: s.isEnabled && s.applicationEnabled,
+    reporting: f.allowReporting,
+    control: f.allowControl
+  }]));
+  function use(kind, pointId, chain) {
+    const root = chain[0];
+    const p = points.get(pointId);
+    const subscriptions = links.filter((l) => root ? l.sourceType === "memoryVariable" && l.sourceId === root.id : l.sourceType === "point" && l.sourceId === pointId);
+    return {
+      kind,
+      variableIds: chain.map((v) => v.id),
+      variableNames: chain.map((v) => v.name),
+      logicalDeviceId: root?.logicalDeviceId ?? p.logicalDeviceId,
+      crossNode: !!root && p.nodeId !== root.nodeId,
+      enabled: chain.every((v) => v.isEnabled),
+      historyEnabled: root?.historyEnabled ?? false,
+      subscriptions
+    };
+  }
+  const byPoint = /* @__PURE__ */ new Map();
+  for (const pointId of selected) {
+    const direct = use("subscription", pointId, []);
+    byPoint.set(pointId, direct.subscriptions.length ? [direct] : []);
+  }
+  function visit2(v, chain) {
+    if (chain.includes(v)) throw new Error(`\u53D8\u91CF #${v.id} \u5B58\u5728\u5FAA\u73AF\u5F15\u7528\uFF0C\u5206\u6790\u4E0D\u5B8C\u6574`);
+    const path = [...chain, v];
+    for (const d of v.dependencies) {
+      if (d.sourceType === "point") {
+        byPoint.get(d.sourceId)?.push(use("expression", d.sourceId, path));
+      } else {
+        const source = variables.get(d.sourceId);
+        if (!source) throw new Error(`\u53D8\u91CF #${v.id} \u5F15\u7528\u7684\u53D8\u91CF #${d.sourceId} \u7F3A\u5931\uFF0C\u5206\u6790\u4E0D\u5B8C\u6574`);
+        visit2(source, path);
+      }
+    }
+  }
+  for (const v of variables.values()) {
+    visit2(v, []);
+    if (v.statePointId) byPoint.get(v.statePointId)?.push(use("state", v.statePointId, [v]));
+    for (const pointId of new Set(v.controlTargets.map((t) => t.commandPointId)))
+      byPoint.get(pointId)?.push(use("command", pointId, [v]));
+  }
+  return [...byPoint].map(([pointId, uses]) => {
+    const usage = !uses.length ? "reviewIndependentUse" : uses.every((u) => u.kind === "state" || u.kind === "command" || u.kind === "subscription" && u.subscriptions.every((s) => s.control && !s.reporting)) ? "controlOnly" : uses.every((u) => u.kind === "expression" && u.historyEnabled && !u.subscriptions.length) ? "historyOnly" : "referenced";
+    return { ...points.get(pointId), usage, uses };
+  });
+}
+function dependenciesTool(deps) {
+  return defineGatewayTool({
+    name: "gateway_analyze_dependencies",
+    title: "\u5206\u6790\u70B9\u4F4D\u505C\u91C7\u5F71\u54CD",
+    description: "\u6309\u6765\u6E90\u8282\u70B9\u3001\u8BBE\u5907\u6216\u70B9\u4F4D\u53CD\u67E5\u5168\u7F51\u5173\u8868\u8FBE\u5F0F\u4F9D\u8D56\u94FE\u3001\u72B6\u6001\u70B9\u3001\u547D\u4EE4\u70B9\u4E0E\u8BA2\u9605\uFF0C\u4FDD\u7559\u505C\u7528\u5F15\u7528\u3002\u672A\u53D1\u73B0\u5F15\u7528\u7684\u70B9\u4F4D\u4ECD\u9700\u6838\u5BF9\u76D1\u63A7\u4E0E\u5386\u53F2\u7528\u9014\u3002",
+    minScope: "readOnly",
+    annotations: readAnnotations,
+    inputSchema: { target: targetSchema, ...deviceSelection, pointIds: external_exports.array(configId).min(1).optional() },
+    execute: ({ target, pointIds, ...selection2 }) => runGatewayRead(deps, target, async (client) => {
+      const config2 = await readConfiguration(client, selection2, true);
+      const sources = new Set(config2.items.map((p) => p.id));
+      if (pointIds?.some((p) => !sources.has(p))) throw new Error("\u70B9\u4F4D\u4E0D\u5B58\u5728\u6216\u4E0D\u5C5E\u4E8E\u6307\u5B9A\u7684\u6765\u6E90\u8BBE\u5907");
+      const items = dependencyPaths(config2, pointIds ? new Set(pointIds) : sources);
+      const crossNodeReadPoints = items.filter((p) => p.uses.some((u) => u.crossNode && u.kind === "expression")).length;
+      const dependentDevices = new Set(items.flatMap((p) => p.uses.map((u) => u.logicalDeviceId))).size;
+      return {
+        crossNodeReadPoints,
+        dependentDevices,
+        items,
+        note: "\u4EC5\u7EDF\u8BA1\u53EF\u89C1\u914D\u7F6E\u5F15\u7528\u3002historyOnly \u8868\u793A\u53EA\u53D1\u73B0\u542F\u7528\u5386\u53F2\u7684\u53D8\u91CF\u5F15\u7528\u3002\u72EC\u7ACB\u76D1\u63A7\u3001\u5386\u53F2\u67E5\u8BE2\u548C\u5916\u90E8\u7528\u9014\u4ECD\u9700\u6838\u5B9E\u3002"
+      };
+    })
+  });
+}
+var scalar = external_exports.union([external_exports.boolean(), external_exports.number(), external_exports.string()]);
+var fieldKey = { templateId: configId, field: external_exports.string().min(1) };
+function validationTool(deps) {
+  return defineGatewayTool({
+    name: "gateway_validate_configuration",
+    title: "\u68C0\u67E5\u8BBE\u5907\u914D\u7F6E\u5B8C\u6574\u6027",
+    description: "\u6838\u5BF9\u6765\u6E90\u3001\u8BFB\u5199\u6743\u9650\u3001\u679A\u4E3E\u3001\u72B6\u6001\u70B9\u548C\u63A7\u5236\u76EE\u6807\u3002\u4F20\u5165\u7269\u6A21\u578B enumOptions \u53EF\u786E\u8BA4\u7F3A\u5931\u9879\uFF0C\u672A\u63D0\u4F9B\u65F6\u53EA\u63D0\u793A\u7591\u4F3C\u6F0F\u914D\u3002\u5DF2\u8BF4\u660E\u7684\u9009\u914D\u5DEE\u5F02\u5355\u5217\u3002",
+    minScope: "readOnly",
+    annotations: readAnnotations,
+    inputSchema: {
+      target: targetSchema,
+      ...deviceSelection,
+      enumOptions: external_exports.array(external_exports.strictObject({ ...fieldKey, values: external_exports.array(scalar).min(1) })).optional().describe("\u7269\u6A21\u578B\u8981\u6C42\u7684\u5317\u5411\u679A\u4E3E\u9009\u9879\uFF0C\u4FDD\u7559 JSON \u7C7B\u578B"),
+      optionalFields: external_exports.array(external_exports.strictObject({ ...fieldKey, logicalDeviceId: configId, reason: external_exports.string().min(1) })).optional()
+    },
+    execute: ({ target, enumOptions = [], optionalFields = [], ...selection2 }) => runGatewayRead(deps, target, async (client) => {
+      const { devices, items: points, variables, subscriptions, allSubscriptions } = await readConfiguration(client, selection2);
+      const items = [];
+      const pointById = new Map(points.map((p) => [p.id, p]));
+      const variableById = new Map(variables.map((v) => [v.id, v]));
+      for (const d of devices) {
+        if (!d.isEnabled || !d.nodeEnabled) items.push({
+          severity: "review",
+          code: "DISABLED_DEVICE",
+          logicalDeviceId: d.id,
+          nodeId: d.nodeId,
+          reason: "\u8282\u70B9\u6216\u8BBE\u5907\u505C\u7528\uFF0C\u6838\u5BF9\u539F\u542F\u505C\u6E05\u5355"
+        });
+      }
+      for (const p of points) {
+        const ref = { logicalDeviceId: p.logicalDeviceId, pointId: p.id, nodeId: p.nodeId, field: p.name };
+        if (!p.isEnabled || !p.deviceEnabled || !p.nodeEnabled)
+          items.push({ ...ref, severity: "review", code: "DISABLED_SOURCE", reason: "\u70B9\u4F4D\u6216\u6240\u5C5E\u8BBE\u5907\u3001\u8282\u70B9\u5DF2\u505C\u7528" });
+        if (p.address && /待定|待确认|待核实|占位|placeholder|\bTBD\b|\?\?/i.test(p.address))
+          items.push({ ...ref, severity: "review", code: "PLACEHOLDER_ADDRESS", reason: "\u5730\u5740\u542B\u5360\u4F4D\u6807\u8BB0\uFF0C\u8BF7\u6309\u5382\u5BB6\u8D44\u6599\u6838\u5B9E" });
+      }
+      for (const v of variables) {
+        const ref = { logicalDeviceId: v.logicalDeviceId, variableId: v.id, field: v.name };
+        if (!v.isEnabled) items.push({ ...ref, severity: "review", code: "DISABLED_SOURCE", reason: "\u53D8\u91CF\u5DF2\u505C\u7528" });
+        for (const d of v.dependencies) {
+          const valid = d.sourceType === "point" ? pointById.get(d.sourceId)?.readEnabled : variableById.has(d.sourceId);
+          if (!valid) items.push({ ...ref, severity: "error", code: "INVALID_DEPENDENCY", ...d, reason: "\u8868\u8FBE\u5F0F\u4F9D\u8D56\u4E0D\u5B58\u5728\u6216\u4E0D\u53EF\u8BFB" });
+        }
+        const state = v.statePointId ? pointById.get(v.statePointId) : void 0;
+        const needsState = v.controlTargets.some((t) => !t.passThrough || t.confirmation !== "manufacturerAck");
+        if ((v.statePointId || needsState) && (!state?.readEnabled || !state.isEnabled || state.logicalDeviceId !== v.logicalDeviceId))
+          items.push({ ...ref, pointId: v.statePointId, severity: "error", code: "INVALID_STATE", reason: "\u72B6\u6001\u70B9\u7F3A\u5931\u3001\u505C\u7528\u3001\u4E0D\u53EF\u8BFB\u6216\u5C5E\u4E8E\u5176\u4ED6\u8BBE\u5907" });
+        for (const pointId of new Set(v.controlTargets.map((t) => t.commandPointId))) {
+          const p = pointById.get(pointId);
+          if (!p?.writeEnabled || !p.isEnabled || p.logicalDeviceId !== v.logicalDeviceId)
+            items.push({ ...ref, pointId, severity: "error", code: "INVALID_COMMAND", reason: "\u547D\u4EE4\u70B9\u7F3A\u5931\u3001\u505C\u7528\u3001\u4E0D\u53EF\u5199\u6216\u5C5E\u4E8E\u5176\u4ED6\u8BBE\u5907" });
+        }
+      }
+      for (const s of subscriptions) {
+        const ref = { logicalDeviceId: s.logicalDeviceId, subscriptionId: s.id, templateId: s.mappingTemplateId };
+        if (!s.isEnabled || !s.applicationEnabled)
+          items.push({ ...ref, severity: "info", code: "DISABLED_SUBSCRIPTION", reason: "\u5E94\u7528\u6216\u8BA2\u9605\u505C\u7528\uFF0C\u4FDD\u7559\u539F\u72B6\u6001" });
+        const affectedSubscriptionIds = allSubscriptions.filter((x) => x.mappingTemplateId === s.mappingTemplateId).map((x) => x.id);
+        for (const f of s.fields) {
+          const field = f.northboundFieldName;
+          const at = { ...ref, field, fieldId: f.id };
+          const model = enumOptions.find((e) => e.templateId === ref.templateId && e.field === field);
+          const missing = model?.values.filter((value) => !f.valueMappings.some((m) => m.northboundValue === value));
+          const v = f.sourceType === "memoryVariable" && f.sourceId ? variableById.get(f.sourceId) : void 0;
+          const p = f.sourceType === "point" && f.sourceId ? pointById.get(f.sourceId) : void 0;
+          const fixed = v?.controlTargets.filter((t) => !t.passThrough) ?? [];
+          if (missing?.length || !model && (!f.valueMappings.length && (v?.dataType ?? p?.dataType) === "boolean" || fixed.some((t) => !f.valueMappings.some((m) => m.southboundValue === t.variableValue)))) {
+            items.push({
+              ...at,
+              affectedSubscriptionIds,
+              severity: model ? "error" : "review",
+              code: "MISSING_ENUM",
+              missing,
+              reason: model ? "\u6A21\u677F\u672A\u8986\u76D6\u7269\u6A21\u578B\u7684\u5168\u90E8\u679A\u4E3E\u9009\u9879" : "\u5E03\u5C14\u6765\u6E90\u6216\u56FA\u5B9A\u63A7\u5236\u503C\u7F3A\u5C11\u5BF9\u5E94\u679A\u4E3E\uFF0C\u8BF7\u5BF9\u7167\u7269\u6A21\u578B"
+            });
+          }
+          if (!v && !p) {
+            const optional2 = optionalFields.find((o) => o.logicalDeviceId === s.logicalDeviceId && o.templateId === ref.templateId && o.field === field);
+            items.push({
+              ...at,
+              severity: optional2 ? "info" : "review",
+              code: optional2 ? "OPTIONAL_FIELD" : "MISSING_SOURCE",
+              reason: optional2?.reason ?? `\u672A\u627E\u5230\u6765\u6E90\u300C${f.southboundPointName}\u300D\uFF0C\u6838\u5B9E\u662F\u5426\u9009\u914D`
+            });
+            continue;
+          }
+          if (p && f.allowReporting && !p.readEnabled)
+            items.push({ ...at, pointId: p.id, severity: "error", code: "NOT_READABLE", reason: "\u4E0A\u62A5\u6765\u6E90\u4E0D\u53EF\u8BFB" });
+          if (!f.allowControl) continue;
+          if (p && !p.writeEnabled || v && !v.controlTargets.length)
+            items.push({ ...at, sourceId: f.sourceId, severity: "error", code: "INVALID_COMMAND", reason: "\u5B57\u6BB5\u5141\u8BB8\u63A7\u5236\u4F46\u7F3A\u5C11\u53EF\u5199\u76EE\u6807" });
+          if (v) for (const mapping of f.valueMappings) {
+            if (v.controlTargets.filter((t) => t.passThrough || t.variableValue === mapping.southboundValue).length !== 1)
+              items.push({
+                ...at,
+                variableId: v.id,
+                option: mapping.northboundValue,
+                severity: "error",
+                code: "CONTROL_MAPPING",
+                reason: "\u679A\u4E3E\u53CD\u5411\u8F6C\u6362\u540E\u65E0\u6CD5\u6309 JSON \u7C7B\u578B\u552F\u4E00\u5339\u914D\u63A7\u5236\u76EE\u6807"
+              });
+          }
+        }
+      }
+      for (const model of enumOptions) {
+        const scope = subscriptions.filter((s) => s.mappingTemplateId === model.templateId);
+        if (!scope.some((s) => s.fields.some((f) => f.northboundFieldName === model.field)))
+          items.push({
+            severity: scope.length ? "error" : "review",
+            code: "MISSING_FIELD",
+            templateId: model.templateId,
+            field: model.field,
+            reason: scope.length ? "\u6A21\u677F\u7F3A\u5C11\u7269\u6A21\u578B\u8981\u6C42\u7684\u5B57\u6BB5" : "\u6240\u9009\u8BBE\u5907\u6CA1\u6709\u5F15\u7528\u8BE5\u6A21\u677F\uFF0C\u65E0\u6CD5\u6838\u5BF9\u679A\u4E3E"
+          });
+      }
+      return {
+        devices: devices.length,
+        subscriptions: subscriptions.length,
+        items,
+        errors: items.filter((i) => i.severity === "error").length,
+        review: items.filter((i) => i.severity === "review").length,
+        info: items.filter((i) => i.severity === "info").length
+      };
+    })
+  });
+}
+
+// src/tools/change-list.ts
+import { randomUUID } from "node:crypto";
+var identity = { id: configId, version: configId };
+var subscriptionFields = { logicalDeviceId: configId, mappingTemplateId: configId, deviceName: external_exports.string().min(1), isEnabled: external_exports.boolean() };
+var scalar2 = external_exports.union([external_exports.string(), external_exports.number(), external_exports.boolean(), external_exports.null()]);
+var change = external_exports.union([
+  external_exports.strictObject({ kind: external_exports.literal("point"), ...identity, nodeId: configId, logicalDeviceId: configId, patch: external_exports.strictObject(PointPayloadSchema.shape).partial() }),
+  external_exports.strictObject({ kind: external_exports.literal("variable"), ...identity, logicalDeviceId: configId, patch: external_exports.strictObject(variableFields).partial() }),
+  external_exports.strictObject({ kind: external_exports.literal("subscription"), ...identity, applicationId: configId, patch: external_exports.strictObject(subscriptionFields).partial() }),
+  external_exports.strictObject({
+    kind: external_exports.literal("fieldValues"),
+    ...identity,
+    templateId: configId,
+    templateVersion: configId,
+    valueMappings: external_exports.array(external_exports.strictObject({ southboundValue: scalar2, northboundValue: scalar2 }))
+  }),
+  external_exports.strictObject({ kind: external_exports.literal("stopDevice"), ...identity, nodeId: configId }),
+  external_exports.strictObject({ kind: external_exports.literal("stopNode"), ...identity }),
+  external_exports.strictObject({ kind: external_exports.literal("stopApplication"), ...identity })
+]);
+function disables(item) {
+  return item.kind.startsWith("stop") || "patch" in item && item.patch.isEnabled === false;
+}
+function checkVersion(item, row) {
+  if (row.id !== item.id || row.version !== item.version)
+    throw new GatewayError(409, "VERSION_CONFLICT", `${item.kind} #${item.id} \u6807\u8BC6\u6216\u7248\u672C\u4E0D\u7B26\uFF0C\u8BF7\u91CD\u65B0\u67E5\u8BE2`, null, null);
+}
+function difference(before, changes) {
+  const diff = {};
+  for (const [key, after] of Object.entries(changes)) {
+    if (JSON.stringify(before[key]) !== JSON.stringify(after)) diff[key] = { before: before[key], after };
+  }
+  if (!Object.keys(diff).length) throw new Error("\u6E05\u5355\u542B\u672A\u6307\u5B9A\u6539\u52A8\u6216\u4E0E\u73B0\u72B6\u76F8\u540C\u7684\u5BF9\u8C61\uFF0C\u8BF7\u53BB\u6389\u540E\u9884\u89C8");
+  return diff;
+}
+async function plan(client, item, subscriptions) {
+  const { id: id2, version: version2 } = item;
+  if (item.kind === "fieldValues") {
+    const template = templateSchema.parse(await client.getMappingTemplate(item.templateId));
+    if (template.id !== item.templateId || template.version !== item.templateVersion) throw new Error("\u6A21\u677F\u6807\u8BC6\u6216\u7248\u672C\u4E0D\u7B26");
+    const field = template.fields.find((f) => f.id === id2);
+    if (!field) throw new Error("\u5B57\u6BB5\u4E0D\u5C5E\u4E8E\u6307\u5B9A\u6A21\u677F");
+    checkVersion(item, field);
+    if (new Set(item.valueMappings.map((v) => v.northboundValue)).size !== item.valueMappings.length) throw new Error("\u5317\u5411\u679A\u4E3E\u503C\u4E0D\u80FD\u91CD\u590D");
+    const expectedValueVersions = Object.fromEntries(field.valueMappings.map((v) => [v.id, v.version]));
+    return {
+      label: template.name + "/" + field.northboundFieldName,
+      diff: difference({ valueMappings: decodeValues(field) }, { valueMappings: item.valueMappings }),
+      affectedSubscriptionIds: subscriptions.filter((s) => s.mappingTemplateId === template.id).map((s) => s.id),
+      write: (c) => c.replaceMappingFieldValues(template.id, id2, { templateVersion: template.version, version: version2, expectedValueVersions, valueMappings: item.valueMappings })
+    };
+  }
+  if (item.kind === "subscription") {
+    const s = subscriptionSchema.parse(await client.getNorthboundSubscription(item.applicationId, id2));
+    checkVersion(item, s);
+    if (s.northboundApplicationId !== item.applicationId) throw new Error("\u8BA2\u9605\u5F52\u5C5E\u4E0D\u7B26");
+    const current = external_exports.object(subscriptionFields).parse(s);
+    return {
+      label: s.deviceName,
+      diff: difference(current, item.patch),
+      write: (c) => c.updateNorthboundSubscription(item.applicationId, id2, { ...current, ...item.patch, version: version2 })
+    };
+  }
+  if (item.kind === "variable" || item.kind === "point") {
+    const row2 = external_exports.record(external_exports.string(), external_exports.unknown()).parse(await (item.kind === "point" ? client.getPoint(id2) : client.getMemoryVariable(id2)));
+    checkVersion(item, row2);
+    if (row2.logicalDeviceId !== item.logicalDeviceId) throw new Error("\u6307\u5B9A\u5BF9\u8C61\u7684\u8BBE\u5907\u5F52\u5C5E\u4E0D\u7B26");
+    const current = {};
+    for (const key of Object.keys(item.kind === "point" ? PointPayloadSchema.shape : variableFields)) {
+      current[key] = item.kind === "point" ? row2[key] : variableField(row2, key);
+      if (current[key] === void 0) throw new Error(`\u8BE6\u60C5\u7F3A\u5C11 ${key}\uFF0C\u65E0\u6CD5\u4FDD\u7559\u539F\u503C`);
+    }
+    const body = { ...current, ...item.patch };
+    return {
+      label: String(row2.name),
+      diff: difference(current, item.patch),
+      write: (c) => item.kind === "point" ? c.updatePoint(item.nodeId, item.logicalDeviceId, id2, { ...body, version: version2 }) : c.updateMemoryVariable(id2, version2, { ...body, logicalDeviceId: item.logicalDeviceId })
+    };
+  }
+  const row = await (item.kind === "stopDevice" ? client.getLogicalDevice(item.nodeId, id2) : item.kind === "stopNode" ? client.getSouthboundNode(id2) : client.getNorthboundApplication(id2));
+  checkVersion(item, row);
+  if (item.kind === "stopDevice" && row.southboundNodeId !== item.nodeId) throw new Error("\u8BBE\u5907\u4E0D\u5C5E\u4E8E\u6307\u5B9A\u8282\u70B9");
+  if (row.isEnabled !== true) throw new Error("\u5BF9\u8C61\u672A\u542F\u7528\uFF0C\u8BF7\u6838\u5BF9\u505C\u7528\u6E05\u5355");
+  return {
+    label: String(row.name),
+    diff: difference(row, { isEnabled: false }),
+    write: (c) => item.kind === "stopDevice" ? c.stopLogicalDevice(item.nodeId, id2, version2) : item.kind === "stopNode" ? c.stopSouthboundNode(id2, version2) : c.stopNorthboundApplication(id2, version2)
+  };
+}
+var previews = /* @__PURE__ */ new WeakMap();
+function changeListTool(deps) {
+  const pending = previews.get(deps.resolver) ?? /* @__PURE__ */ new Map();
+  previews.set(deps.resolver, pending);
+  return defineGatewayTool({
+    name: "gateway_batch_update_configuration",
+    title: "\u9884\u89C8\u548C\u9010\u9879\u66F4\u65B0\u914D\u7F6E",
+    description: "\u9ED8\u8BA4\u53EA\u9884\u89C8\u3002\u6838\u5BF9\u5DEE\u5F02\u3001\u5F71\u54CD\u8303\u56F4\u548C\u7248\u672C\u540E\u7528\u539F items\u3001previewId \u53CA mode=apply \u63D0\u4EA4\u3002id \u662F\u5BF9\u8C61\u4E3B\u952E\uFF0CfieldValues \u4F7F\u7528\u5B57\u6BB5 ID \u548C\u7248\u672C\uFF0C\u6574\u4F53\u66FF\u6362\u8BE5\u5B57\u6BB5\u7684\u503C\u6620\u5C04\u3002\u505C\u7528\u9700 full \u548C\u4EBA\u5DE5\u786E\u8BA4\u3002\u9996\u4E2A\u5931\u8D25\u540E\u505C\u6B62\uFF0C\u5DF2\u6210\u529F\u9879\u4E0D\u56DE\u6EDA\u3002",
+    minScope: "configure",
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
+    inputSchema: { target: targetSchema, items: external_exports.array(change).min(1).max(1e3), mode: external_exports.enum(["preview", "apply"]).default("preview"), previewId: external_exports.string().optional() },
+    isHighRisk: (input2) => input2.mode === "apply" && input2.items.some(disables),
+    buildApprovalReason: async (input2) => `\u7F51\u5173\u300C${input2.target ?? "\u9ED8\u8BA4\u7F51\u5173"}\u300D\u5C06\u6309\u9884\u89C8\u4FEE\u6539 ${input2.items.length} \u9879\uFF0C\u5305\u542B\u505C\u7528 ${input2.items.filter(disables).map((i) => i.kind + "#" + i.id).join("\u3001")}\uFF0C\u53EF\u80FD\u4E2D\u65AD\u91C7\u96C6\u6216\u4E0A\u62A5\u3002`,
+    execute: async ({ target, items, mode, previewId }, context) => {
+      try {
+        const resolved = await deps.resolver.resolve(target);
+        const key = JSON.stringify([resolved.id, items]);
+        for (const [token, value] of pending) if (value.expires <= Date.now()) pending.delete(token);
+        if (mode === "preview") {
+          const ids = items.map((i) => i.kind === "fieldValues" ? "template:" + i.templateId : i.kind + ":" + i.id);
+          if (new Set(ids).size !== ids.length) throw new Error("\u5BF9\u8C61\u91CD\u590D\uFF0C\u6BCF\u4E2A\u6A21\u677F\u6BCF\u6B21\u53EA\u80FD\u4FEE\u6539\u4E00\u4E2A\u5B57\u6BB5");
+          const plans = await resolved.call(async (client) => {
+            const owners = /* @__PURE__ */ new Map();
+            for (const item of items) {
+              if (item.kind !== "point") continue;
+              if (owners.has(item.logicalDeviceId) && owners.get(item.logicalDeviceId) !== item.nodeId)
+                throw new Error("\u540C\u4E00\u8BBE\u5907\u4E0D\u80FD\u5C5E\u4E8E\u591A\u4E2A\u8282\u70B9");
+              owners.set(item.logicalDeviceId, item.nodeId);
+            }
+            await mapLimited([...owners], async ([deviceId, nodeId]) => {
+              const owner = await client.getLogicalDevice(nodeId, deviceId);
+              if (owner.id !== deviceId || owner.southboundNodeId !== nodeId) throw new Error("\u8BBE\u5907\u4E0D\u5C5E\u4E8E\u6307\u5B9A\u8282\u70B9");
+            });
+            const subscriptions = items.some((i) => i.kind === "fieldValues") ? await readSubscriptions(client) : [];
+            return mapLimited(items, (item) => plan(client, item, subscriptions));
+          });
+          const token = randomUUID();
+          if (pending.size >= 32) pending.delete(pending.keys().next().value);
+          pending.set(token, { key, plans, expires: Date.now() + 6e5 });
+          return { mode, previewId: token, gatewayName: resolved.name, items: plans.map(({ write, ...p }, i) => ({ ...items[i], ...p })) };
+        }
+        const preview = previewId && pending.get(previewId);
+        if (!preview || preview.key !== key) throw new Error("\u7F51\u5173\u6216\u6E05\u5355\u4E0E\u9884\u89C8\u4E0D\u7B26\uFF0C\u6216\u9884\u89C8\u5DF2\u5931\u6548\uFF0C\u8BF7\u91CD\u65B0\u9884\u89C8");
+        const requiredScope = items.some(disables) ? "full" : "configure";
+        assertScope(context.scope, requiredScope, "\u5E94\u7528\u914D\u7F6E\u6E05\u5355");
+        pending.delete(previewId);
+        const results = [];
+        let failed = false;
+        for (const [i, item] of items.entries()) {
+          const { id: id2, kind } = item;
+          if (failed) {
+            results.push({ id: id2, kind, status: "unexecuted" });
+            continue;
+          }
+          const entry = preview.plans[i];
+          const result = await runAuditedGatewayWrite({ ...deps, resolver: { resolve: async () => resolved } }, context, {
+            target,
+            requiredScope,
+            toolName: "gateway_batch_update_configuration",
+            action: kind,
+            summary: `\u6309\u6E05\u5355\u4FEE\u6539 ${kind} #${id2}\uFF08${entry.label}\uFF09`,
+            call: async (client) => {
+              const response = await entry.write(client);
+              const saved = kind === "subscription" ? response?.subscription : response;
+              if (kind === "stopNode") {
+                if (saved?.nodeId !== id2 || saved.desiredEnabled !== false) throw new Error("\u8282\u70B9\u505C\u7528\u72B6\u6001\u672A\u786E\u8BA4\uFF0C\u8BF7\u56DE\u67E5\uFF0C\u52FF\u91CD\u590D\u63D0\u4EA4");
+                return { desiredEnabled: false };
+              }
+              if (saved?.id !== id2 || typeof saved.version !== "number" || saved.version <= item.version || disables(item) && saved.isEnabled !== false)
+                throw new Error("\u5199\u5165\u5DF2\u63D0\u4EA4\u4F46\u8FD4\u56DE\u6807\u8BC6\u3001\u7248\u672C\u6216\u505C\u7528\u72B6\u6001\u4E0D\u7B26\uFF0C\u8BF7\u56DE\u67E5\uFF0C\u52FF\u91CD\u590D\u63D0\u4EA4");
+              return { version: saved.version, missingFieldNames: response.missingFieldNames };
+            }
+          });
+          failed = !result.ok;
+          results.push(result.ok ? { id: id2, kind, status: "succeeded", ...result.data } : { id: id2, kind, status: "failed", code: result.code, error: result.error });
+        }
+        const successCount = results.filter((r) => r.status === "succeeded").length;
+        return {
+          ok: !failed,
+          gatewayName: resolved.name,
+          items: results,
+          successCount,
+          failureCount: Number(failed),
+          unexecutedCount: items.length - successCount - Number(failed),
+          ...failed && { error: "\u6E05\u5355\u6267\u884C\u4E2D\u6B62\uFF0C\u8BF7\u56DE\u67E5\u5404\u9879\u7ED3\u679C" }
+        };
+      } catch (e) {
+        return formatToolError(e);
+      }
+    }
+  });
+}
+
+// src/tools/history-comparison.ts
+var historyColumns = external_exports.record(external_exports.string(), external_exports.unknown());
+var historyRow = external_exports.object({
+  id: external_exports.number(),
+  collectedAt: external_exports.string(),
+  collectedAtUtc: external_exports.string().optional(),
+  variableComputedAtUtc: external_exports.record(external_exports.string(), external_exports.string()).optional(),
+  values: historyColumns,
+  errors: historyColumns,
+  variableValues: historyColumns.optional(),
+  variableErrors: historyColumns.optional()
+});
+var historySource = external_exports.strictObject({
+  logicalDeviceId: external_exports.number().int().positive(),
+  pointName: external_exports.string().min(1),
+  sourceType: external_exports.enum(["point", "memoryVariable"]).default("point")
+});
+async function readSamples(client, logicalDeviceId, window, sources) {
+  const series = /* @__PURE__ */ new Map();
+  const columns = new Map(sources.map((s) => [s.sourceType + ":" + s.pointName, s]));
+  const from = Date.parse(window.fromUtc), to = Date.parse(window.toUtc);
+  const previous = /* @__PURE__ */ new Map();
+  for (const key of columns.keys()) series.set(key, []);
+  await forEachRow(
+    (page, pageSize) => client.history({ logicalDeviceId, ...window, page, pageSize, sortOrder: "asc" }),
+    historyRow,
+    (r) => r.id,
+    (row) => {
+      const collected = Date.parse(row.collectedAtUtc ?? parseShanghaiOrIsoToUtc(row.collectedAt));
+      if (!Number.isFinite(collected)) throw new Error(`\u5386\u53F2\u6279\u6B21 #${row.id} \u91C7\u96C6\u65F6\u95F4\u65E0\u6548`);
+      for (const [key, s] of columns) {
+        const variable = s.sourceType === "memoryVariable";
+        const raw = (variable ? row.variableValues : row.values)?.[s.pointName];
+        const errors = variable ? row.variableErrors : row.errors;
+        const computed = row.variableComputedAtUtc?.[s.pointName];
+        const time3 = variable ? Date.parse(computed ?? "") : collected;
+        const repeated = variable && previous.get(key) === computed;
+        if (variable && computed) previous.set(key, computed);
+        const valid = !repeated && time3 >= from && time3 <= to && !Object.hasOwn(errors ?? {}, s.pointName) && (typeof raw === "number" || typeof raw === "boolean" || typeof raw === "string");
+        series.get(key).push(valid ? { time: time3, value: raw } : { time: collected, value: null });
+      }
+    }
+  );
+  for (const samples of series.values()) samples.sort((a, b) => a.time - b.time);
+  return series;
+}
+function compareSamples(left, right, maxDelay, tolerance) {
+  const anomalyPeriods = [];
+  let active;
+  function anomaly(reason, start, end = start) {
+    if (active?.reason === reason) {
+      active.count++;
+      active.to = new Date(Math.max(active.to.getTime(), end));
+    } else {
+      active = { reason, from: new Date(start), to: new Date(end), count: 1 };
+      anomalyPeriods.push(active);
+    }
+  }
+  let i = 0, j = 0, paired = 0, matched = 0, oldInvalid = 0, newInvalid = 0;
+  let maxDeviation = null;
+  while (i < left.length || j < right.length) {
+    const a = left[i], b = right[j];
+    if (a?.value === null) {
+      oldInvalid++;
+      i++;
+      anomaly("oldInvalid", a.time);
+      continue;
+    }
+    if (b?.value === null) {
+      newInvalid++;
+      j++;
+      anomaly("newInvalid", b.time);
+      continue;
+    }
+    if (!b || a && a.time < b.time - maxDelay) {
+      i++;
+      anomaly("oldUnpaired", a.time);
+      continue;
+    }
+    if (!a || b.time < a.time - maxDelay) {
+      j++;
+      anomaly("newUnpaired", b.time);
+      continue;
+    }
+    i++;
+    j++;
+    paired++;
+    let agrees = a.value === b.value;
+    if (typeof a.value === "number" && typeof b.value === "number") {
+      const deviation = Math.abs(a.value - b.value);
+      maxDeviation = Math.max(maxDeviation ?? 0, deviation);
+      agrees = deviation <= tolerance;
+    }
+    if (agrees) {
+      matched++;
+      active = void 0;
+    } else anomaly("deviation", Math.min(a.time, b.time), Math.max(a.time, b.time));
+  }
+  const oldSamples = left.length - oldInvalid, newSamples = right.length - newInvalid;
+  return {
+    oldSamples,
+    newSamples,
+    oldInvalid,
+    newInvalid,
+    paired,
+    matched,
+    oldUnpaired: oldSamples - paired,
+    newUnpaired: newSamples - paired,
+    agreementRate: paired ? Math.round(1e4 * matched / paired) / 100 : null,
+    maxDeviation,
+    anomalyPeriods: anomalyPeriods.sort((a, b) => a.from.getTime() - b.from.getTime())
+  };
+}
+function historyComparisonTool(deps) {
+  return defineGatewayTool({
+    name: "gateway_compare_history",
+    title: "\u5BF9\u6BD4\u591A\u8BBE\u5907\u91C7\u96C6\u5386\u53F2",
+    description: "\u5728\u540C\u4E00\u5317\u4EAC\u65F6\u95F4\u7A97\u53E3\u6309\u6700\u65E9\u53EF\u914D\u6837\u672C\u4E00\u5BF9\u4E00\u6BD4\u8F83\uFF0C\u591A\u7EC4\u70B9\u4F4D\u5171\u4EAB\u8BBE\u5907\u5386\u53F2\u3002\u6570\u503C\u7528\u7EDD\u5BF9\u5BB9\u5DEE\uFF0C\u5176\u4ED6\u6807\u91CF\u7CBE\u786E\u5339\u914D\u3002agreementRate \u4E3A\u6709\u6548\u914D\u5BF9\u4E00\u81F4\u767E\u5206\u6BD4\u3002",
+    minScope: "readOnly",
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+    inputSchema: {
+      target: targetSchema,
+      from: external_exports.string(),
+      to: external_exports.string(),
+      pairs: external_exports.array(external_exports.strictObject({ oldSource: historySource, newSource: historySource })).min(1),
+      maxTimeDifferenceSeconds: external_exports.number().nonnegative(),
+      tolerance: external_exports.number().nonnegative().default(0)
+    },
+    execute: ({ target, from, to, pairs, maxTimeDifferenceSeconds, tolerance }) => runGatewayRead(deps, target, async (client) => {
+      const window = timeWindow({ from, to, detail: "detail" }, 1);
+      const sources = pairs.flatMap((p) => [p.oldSource, p.newSource]);
+      const byDevice = new Map(await mapLimited([...new Set(sources.map((s) => s.logicalDeviceId))], async (deviceId) => [deviceId, await readSamples(client, deviceId, window, sources.filter((s) => s.logicalDeviceId === deviceId))]));
+      const samples = (s) => byDevice.get(s.logicalDeviceId).get(s.sourceType + ":" + s.pointName);
+      return {
+        ...window,
+        maxTimeDifferenceSeconds,
+        tolerance,
+        note: "\u6309\u5B9E\u9645\u91C7\u96C6\u548C\u8BA1\u7B97\u65F6\u95F4\u914D\u5BF9\u3002\u7F3A\u503C\u3001\u9519\u8BEF\u3001\u672A\u63D0\u4F9B\u8BA1\u7B97\u65F6\u95F4\u53CA\u6CBF\u7528\u6216\u7A97\u53E3\u5916\u7684\u53D8\u91CF\u503C\u8BA1\u5165 invalid\u3002\u53D8\u91CF\u4EC5\u8986\u76D6\u6279\u6B21\u5BF9\u9F50\u7684\u5386\u53F2\u3002",
+        items: pairs.map((p) => ({ ...p, ...compareSamples(samples(p.oldSource), samples(p.newSource), maxTimeDifferenceSeconds * 1e3, tolerance) }))
+      };
+    })
+  });
+}
+
+// src/tools/command-trace.ts
+var commandRecord = external_exports.object({
+  commandId: external_exports.string(),
+  correlationId: external_exports.string().nullish(),
+  source: external_exports.string(),
+  targetType: external_exports.string(),
+  targetId: external_exports.string(),
+  requestedAtUtc: external_exports.string(),
+  completedAtUtc: external_exports.string().nullish(),
+  operation: external_exports.string(),
+  status: external_exports.string(),
+  requestJson: external_exports.string().nullish(),
+  responseJson: external_exports.string().nullish(),
+  resultJson: external_exports.string().nullish(),
+  mqttExchange: external_exports.object({
+    applicationId: external_exports.number().nullish(),
+    commandId: external_exports.string().nullish(),
+    outboundPublished: external_exports.boolean().nullish(),
+    outboundPublishedAtUtc: external_exports.string().nullish()
+  }).nullish()
+});
+function asObject(value) {
+  return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+}
+function parseMessage(json3) {
+  if (!json3) return {};
+  try {
+    const raw = JSON.parse(json3);
+    return asObject(Array.isArray(raw) && raw.length === 1 ? raw[0] : raw);
+  } catch {
+    return {};
+  }
+}
+var sensitive = /password|passwd|secret|token|credential|authorization|api[_-]?key|密码|凭据/i;
+var isScalar = (v) => typeof v === "string" || typeof v === "number" || typeof v === "boolean";
+function currentTargets(data, applicationId, request) {
+  const subscription = data.subscriptions.find((s) => s.northboundApplicationId === applicationId && s.deviceName === request.deviceName);
+  const params = asObject(request.params);
+  return (subscription?.fields ?? []).flatMap((f) => {
+    const field = f.northboundFieldName;
+    const requested = params[field];
+    if (!f.allowControl || sensitive.test(field) || sensitive.test(f.southboundPointName) || !Object.hasOwn(params, field) || !isScalar(requested)) return [];
+    const mapped = f.valueMappings.length ? f.valueMappings.find((m) => m.northboundValue === requested)?.southboundValue : requested;
+    const variable = f.sourceType === "memoryVariable" ? data.variables.find((v) => v.id === f.sourceId) : void 0;
+    const matches = variable?.controlTargets.filter((t) => t.passThrough || t.variableValue === mapped);
+    const control = matches?.length === 1 ? matches[0] : void 0;
+    const commandPointId = !isScalar(mapped) ? null : f.sourceType === "point" ? f.sourceId : control?.commandPointId;
+    const point = data.items.find((p) => p.id === commandPointId);
+    const feedbackPoint = variable ? data.items.find((p) => p.id === variable.statePointId) : point;
+    return [{
+      field,
+      requested,
+      mapped: mapped ?? null,
+      commandPointId: commandPointId ?? null,
+      writeValue: point ? control && !control.passThrough ? control.writeValue : mapped : null,
+      address: point?.address,
+      confirmation: point?.confirmation,
+      statePointId: feedbackPoint?.id,
+      variableName: variable?.name,
+      statePointName: feedbackPoint?.readEnabled ? feedbackPoint.name : void 0
+    }];
+  });
+}
+async function traceOne(client, row, data, applicationId, logicalDeviceId, followUpSeconds) {
+  const gaps = [];
+  const request = parseMessage(row.requestJson);
+  const reply = parseMessage(row.responseJson);
+  const fields = data && row.operation === "control" ? currentTargets(data, applicationId, request) : [];
+  if (!data) gaps.push("\u65E0\u6CD5\u53D6\u5F97\u5F53\u524D\u914D\u7F6E\uFF0C\u4E0D\u80FD\u6838\u5B9E\u5B57\u6BB5\u548C\u547D\u4EE4\u70B9");
+  else if (!fields.length || fields.length < Object.keys(asObject(request.params)).length)
+    gaps.push("\u4EC5\u5C55\u793A\u80FD\u6309\u5F53\u524D\u8BA2\u9605\u5339\u914D\u7684\u975E\u654F\u611F\u63A7\u5236\u5B57\u6BB5\uFF0C\u5176\u4ED6\u5B57\u6BB5\u65E0\u6CD5\u6838\u5B9E");
+  const result = parseMessage(row.resultJson);
+  const published = row.mqttExchange?.outboundPublished ?? (result.ResponsePublished === true ? true : void 0);
+  const replySuccess = typeof reply.success === "boolean" ? reply.success : null;
+  if (typeof published !== "boolean") gaps.push("\u7F3A\u5C11 MQTT \u56DE\u590D\u53D1\u5E03\u8BC1\u636E");
+  const start = Date.parse(row.completedAtUtc ?? row.requestedAtUtc);
+  const end = start + followUpSeconds * 1e3;
+  const window = { fromUtc: new Date(start).toISOString(), toUtc: new Date(end).toISOString() };
+  const nodeId = data?.devices[0]?.nodeId;
+  const logs = nodeId && fields.length ? await diagnostics(client, {
+    kind: "SouthboundNode",
+    targetId: nodeId,
+    commandId: row.commandId,
+    fromUtc: row.requestedAtUtc,
+    toUtc: window.toUtc
+  }).catch(() => {
+    gaps.push("\u8282\u70B9\u8BCA\u65AD\u4E0D\u53EF\u7528\u6216\u626B\u63CF\u4E0D\u5B8C\u6574");
+    return [];
+  }) : [];
+  const sources = fields.flatMap((f) => [
+    ...f.variableName ? [{ logicalDeviceId, pointName: f.variableName, sourceType: "memoryVariable" }] : [],
+    ...f.statePointName ? [{ logicalDeviceId, pointName: f.statePointName, sourceType: "point" }] : []
+  ]);
+  const samples = sources.length ? await readSamples(client, logicalDeviceId, window, sources).catch(() => {
+    gaps.push("\u540E\u7EED\u5386\u53F2\u4E0D\u53EF\u7528\u6216\u5206\u9875\u4E0D\u5B8C\u6574");
+    return void 0;
+  }) : void 0;
+  return {
+    gatewayCommandId: row.commandId,
+    correlationId: row.correlationId,
+    requestedAtUtc: row.requestedAtUtc,
+    completedAtUtc: row.completedAtUtc,
+    operation: row.operation,
+    status: row.status,
+    mqttReply: published === true ? "published" : published === false ? "failed" : "unknown",
+    publishedAtUtc: row.mqttExchange?.outboundPublishedAtUtc,
+    replySuccess,
+    gaps,
+    followUp: window,
+    fields: fields.map((f) => {
+      const evidence = logs.filter((l) => l.commandId === row.commandId && l.targetId === nodeId && l.action === "http.write" && f.commandPointId && l.message.startsWith(f.commandPointId + " "));
+      const ack = evidence.length === 1 ? evidence[0] : void 0;
+      const manufacturerAck = ack?.succeeded === true && ack.message === f.commandPointId + " \u5DF2\u5E94\u7B54" ? "accepted" : "unknown";
+      function latestSample(key) {
+        const latest2 = samples?.get(key)?.findLast((s) => s.value !== null && s.time > start && s.time <= end);
+        return latest2 ? { source: key, value: latest2.value, sampledAt: new Date(latest2.time) } : null;
+      }
+      const stateSample = f.statePointName ? latestSample("point:" + f.statePointName) : null;
+      const latest = f.variableName ? latestSample("memoryVariable:" + f.variableName) : stateSample;
+      const comparable = latest && isScalar(f.mapped) && typeof latest.value === typeof f.mapped;
+      return {
+        ...f,
+        manufacturerAck,
+        manufacturerAtUtc: ack?.occurredAtUtc,
+        stateSample,
+        feedback: {
+          status: comparable ? latest.value === f.mapped ? "matches" : "mismatch" : "unknown",
+          sampledAt: latest?.sampledAt ?? null,
+          value: latest?.value,
+          source: latest?.source
+        }
+      };
+    })
+  };
+}
+function commandTraceTool(deps) {
+  return defineGatewayTool({
+    name: "gateway_trace_command",
+    title: "\u8FFD\u8E2A\u5317\u5411\u547D\u4EE4\u4E0E\u540E\u7EED\u53CD\u9988",
+    description: "\u6309\u5E94\u7528\u548C\u903B\u8F91\u8BBE\u5907\u7CBE\u786E\u5173\u8054\u5E73\u53F0 commandId\uFF08\u9ED8\u8BA4\uFF09\u6216\u7F51\u5173\u5185\u90E8\u547D\u4EE4\u7F16\u53F7\uFF0C\u5206\u522B\u5217\u51FA\u5F53\u524D\u914D\u7F6E\u6362\u7B97\u3001HTTP \u5382\u5BB6\u4E1A\u52A1\u5E94\u7B54\u3001MQTT \u56DE\u590D\u53D1\u5E03\u548C\u540E\u7EED\u5386\u53F2\u3002\u53EA\u8BFB\uFF0C\u4E0D\u91CD\u653E\u3002",
+    minScope: "readOnly",
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+    inputSchema: {
+      target: targetSchema,
+      applicationId: external_exports.number().int().positive(),
+      logicalDeviceId: external_exports.number().int().positive(),
+      commandId: external_exports.string().min(1),
+      idType: external_exports.enum(["platform", "gateway"]).default("platform"),
+      followUpSeconds: external_exports.number().int().min(1).max(86400).default(300)
+    },
+    execute: ({ target, applicationId, logicalDeviceId, commandId, idType, followUpSeconds }) => runGatewayRead(deps, target, async (client) => {
+      const query = idType === "gateway" ? { commandId } : { correlationId: commandId };
+      const rows = await allRows((page, pageSize) => client.commandLogs({
+        ...query,
+        targetType: "LogicalDevice",
+        targetId: logicalDeviceId,
+        page,
+        pageSize
+      }), commandRecord, (r) => r.commandId + "/" + r.targetId);
+      const matches = rows.filter((r) => r.source === "northbound" && r.targetType === "LogicalDevice" && r.targetId === String(logicalDeviceId) && r.mqttExchange?.applicationId === applicationId && (!r.mqttExchange.commandId || r.mqttExchange.commandId === r.commandId) && (idType === "gateway" ? r.commandId === commandId : r.correlationId === commandId));
+      const config2 = matches.length ? await readConfiguration(client, { logicalDeviceIds: [logicalDeviceId] }).catch(() => void 0) : void 0;
+      return {
+        applicationId,
+        logicalDeviceId,
+        commandId,
+        association: matches.length ? "matched" : "unknown",
+        note: "\u5B57\u6BB5\u6362\u7B97\u548C\u63A7\u5236\u76EE\u6807\u4F9D\u636E\u5F53\u524D\u914D\u7F6E\uFF0C\u5199\u5165\u503C\u4E3A\u70B9\u4F4D\u53D8\u6362\u524D\u7684\u4E1A\u52A1\u503C\u3002\u540E\u7EED\u53CD\u9988\u4EC5\u8BF4\u660E\u91C7\u6837\u65F6\u72B6\u6001\uFF0C\u7F3A\u5C11\u8BC1\u636E\u65F6\u65E0\u6CD5\u786E\u8BA4\u5B9E\u9645\u52A8\u4F5C\u3002",
+        items: await mapLimited(matches, (row) => traceOne(client, row, config2, applicationId, logicalDeviceId, followUpSeconds))
+      };
+    })
+  });
+}
+
 // src/tools/index.ts
 function createGatewayToolDefinitions(deps, scope = "full") {
   const all = [
     ...createDiagnosticToolDefinitions(deps),
+    collectionAnalysisTool(deps),
+    logAnalysisTool(deps),
+    historyComparisonTool(deps),
+    commandTraceTool(deps),
+    profileTool(deps),
+    dependenciesTool(deps),
+    validationTool(deps),
     ...createSouthboundToolDefinitions(deps),
+    collectionIntervalTool(deps),
+    batchEnableTool(deps),
+    changeListTool(deps),
     ...createVariableAndTemplateToolDefinitions(deps),
     ...createNorthboundToolDefinitions(deps)
   ];
@@ -40854,15 +42983,20 @@ function createGatewayToolDefinitions(deps, scope = "full") {
 var DEFAULT_MCP_INSTRUCTIONS = [
   "\u4F7F\u7528 QtGateway MCP \u5DE5\u5177\u65F6\u7684\u901A\u7528\u7EA6\u675F\uFF1A",
   "1. \u65F6\u95F4\u7EDF\u4E00\u4F7F\u7528\u4E2D\u56FD\u4E0A\u6D77\u65F6\u95F4\uFF08Asia/Shanghai\uFF0CUTC+08:00\uFF09\uFF0C\u67E5\u8BE2\u5165\u53C2\u4E0E\u5C55\u793A\u53E3\u5F84\u4FDD\u6301\u4E00\u81F4\u3002",
-  "2. \u4FEE\u6539\u7F51\u5173\u914D\u7F6E\u9075\u5FAA\u5148\u67E5\u540E\u6539\uFF0C\u786E\u4FDD\u4F20\u5165\u6700\u65B0 version\uFF08\u4E50\u89C2\u9501\uFF09\u53CA\u5B8C\u6574\u5FC5\u586B\u5B57\u6BB5\uFF1B\u4FDD\u5B58\u5185\u5B58\u53D8\u91CF\u6216\u5B57\u6BB5\u6620\u5C04\u6A21\u677F\u4F1A\u5168\u91CF\u8986\u76D6\u63A7\u5236\u76EE\u6807/\u5B57\u6BB5\u5217\u8868\u3002",
-  "3. \u5411\u8BBE\u5907\u5199\u70B9\u4F4D\uFF08gateway_write_point\uFF09\u3001\u5220\u9664\u8D44\u6E90\uFF08gateway_delete_*\uFF09\u6216\u505C\u6B62\u8FD0\u884C\u5BF9\u8C61\uFF08stop\uFF09\u5C5E\u4E8E\u9AD8\u98CE\u9669\u64CD\u4F5C\uFF0C\u6267\u884C\u524D\u5148\u786E\u8BA4\u5BF9\u8C61\u72B6\u6001\u5E76\u5F81\u5F97\u7528\u6237\u540C\u610F\u3002"
+  "2. \u4FEE\u6539\u914D\u7F6E\u5148\u7528 detail=compact \u6838\u5BF9\u5217\u8868\u8303\u56F4\u548C\u7248\u672C\uFF0C\u4F20\u5165\u6240\u89C1 version\u3002\u66F4\u65B0\u65F6\u7701\u7565\u53EF\u9009\u5B57\u6BB5\u4FDD\u7559\u539F\u503C\uFF0C\u663E\u5F0F\u63D0\u4F9B pluginConfiguration\u3001controlTargets \u6216 fields \u4F1A\u6574\u4F53\u66FF\u6362\u5BF9\u5E94\u914D\u7F6E\u3002",
+  "3. \u5411\u8BBE\u5907\u5199\u70B9\u4F4D\uFF08gateway_write_point\uFF09\u3001\u5220\u9664\u8D44\u6E90\uFF08gateway_delete_*\uFF09\u6216\u505C\u6B62\u8FD0\u884C\u5BF9\u8C61\uFF08stop\uFF09\u5C5E\u4E8E\u9AD8\u98CE\u9669\u64CD\u4F5C\uFF0C\u6267\u884C\u524D\u5148\u786E\u8BA4\u5BF9\u8C61\u72B6\u6001\u5E76\u5F81\u5F97\u7528\u6237\u540C\u610F\u3002",
+  "4. \u5DE1\u68C0\u4F18\u5148\u7528 gateway_analyze_collection \u548C gateway_analyze_logs\u3002\u6309\u7A97\u53E3\u6838\u5BF9\u5386\u53F2\u4E0E\u6545\u969C\uFF0C\u8FD0\u884C\u7D2F\u8BA1\u5355\u5217\uFF0C\u7F3A\u9875\u6216\u67E5\u8BE2\u5931\u8D25\u65F6\u4E0D\u5F97\u5224\u4E3A\u6B63\u5E38\u3002",
+  "5. gateway_query_* \u7684\u5217\u8868\u53EF\u7528 detail=summary \u6216 exceptions \u67E5\u770B\u672C\u9875\u3002gateway_collect_now \u4E0E gateway_test_connection \u4F1A\u4E3B\u52A8\u53D1\u8D77\u73B0\u573A\u901A\u4FE1\uFF0C\u5DE1\u68C0\u4E0D\u8C03\u7528\u3002",
+  "6. \u6309\u5357\u5411\u63D2\u4EF6\u80FD\u529B\u8BBE\u7F6E\u91C7\u96C6\u5468\u671F\u3002node-batch \u5728\u8282\u70B9\u8BBE\u7F6E\uFF0Cevent-driven \u4E24\u7EA7\u7559\u7A7A\uFF0C\u5176\u4ED6\u8F6E\u8BE2\u5728\u8BBE\u5907\u8BBE\u7F6E\u3002\u540C\u4E00\u8F6E\u8BE2\u8282\u70B9\u6539\u91C7\u96C6\u5468\u671F\u4F18\u5148 gateway_set_collection_interval\u3002\u53EA\u6709\u660E\u786E\u8986\u76D6\u542B\u505C\u7528\u8BBE\u5907\u5728\u5185\u7684\u6574\u8282\u70B9\u65F6\u624D\u7528 allDevices=true\uFF0C\u5426\u5219\u4F20 devices \u53CA\u5404\u81EA\u7248\u672C\u3002\u6279\u91CF\u542F\u7528\u7528 gateway_batch_enable\uFF0C\u6574\u8282\u70B9\u8BA2\u9605\u7528 gateway_save_northbound_subscription \u7684 subscribeNode\u3002\u6279\u91CF\u5931\u8D25\u5148\u56DE\u8BFB\u6838\u5BF9\uFF0C\u907F\u514D\u6574\u6279\u91CD\u8BD5\u3002",
+  "7. \u8BA2\u9605\u6309\u6765\u6E90\u3001\u8BBE\u5907\u6807\u8BC6\u3001\u6A21\u677F\u6216\u542F\u7528\u72B6\u6001\u7B5B\u9009\u3002\u8FC1\u79FB\u5148\u7528 gateway_get_device_profile\u3001gateway_analyze_dependencies \u548C gateway_validate_configuration\u3002gateway_batch_update_configuration \u5148\u9884\u89C8\uFF0C\u786E\u8BA4\u5F71\u54CD\u8303\u56F4\u540E\u6309\u539F\u6E05\u5355\u63D0\u4EA4\uFF0C\u505C\u7528\u9700\u8981 full \u53CA\u4EBA\u5DE5\u786E\u8BA4\u3002",
+  "8. \u547D\u4EE4\u6838\u67E5\u7528 gateway_trace_command\uFF0C\u533A\u5206\u5F53\u524D\u914D\u7F6E\u63A8\u7B97\u3001\u5382\u5BB6\u5E94\u7B54\u3001MQTT \u56DE\u590D\u548C\u540E\u7EED\u91C7\u6837\u3002\u8BFB\u6570\u5BF9\u6BD4\u7528 gateway_compare_history\uFF0C\u6838\u5BF9\u6709\u6548\u914D\u5BF9\u548C\u672A\u8986\u76D6\u8303\u56F4\u3002"
 ].join("\n");
 function createGatewayMcpServer(options) {
   const scope = options.scope ?? "full";
   const server = new McpServer(
     {
       name: options.name ?? "qtgateway-mcp",
-      version: options.version ?? "0.1.0"
+      version: options.version ?? "0.3.0"
     },
     {
       instructions: DEFAULT_MCP_INSTRUCTIONS
@@ -40881,7 +43015,7 @@ function createGatewayMcpServer(options) {
       {
         title: def.title,
         description: def.description,
-        inputSchema: def.inputSchema,
+        inputSchema: def.validateExtraKeys ? external_exports.object(def.inputSchema).passthrough() : def.inputSchema,
         annotations: def.annotations
       },
       async (input2) => {
@@ -40892,7 +43026,7 @@ function createGatewayMcpServer(options) {
           content: [
             {
               type: "text",
-              text: JSON.stringify(result, null, 2)
+              text: JSON.stringify(result)
             }
           ]
         };
@@ -41162,8 +43296,8 @@ function loadStandaloneGatewayTargets(env = process.env, configFile, options = {
     "\u7F3A\u5C11\u7F51\u5173\u8FDE\u63A5\u914D\u7F6E\uFF1A\u8BF7\u8FD0\u884C qtgateway-mcp setup\uFF08\u6216 Claude Code \u5185\u6267\u884C /plugin configure\uFF09\u5B8C\u6210\u914D\u7F6E\uFF0C\u6216\u8BBE\u7F6E QTGATEWAY_URL/QTGATEWAY_USERNAME/QTGATEWAY_PASSWORD"
   );
 }
-function createStandaloneTargetResolver(targets, clientOptions = {}) {
-  if (targets.length === 0 && !clientOptions.allowEmpty) {
+function createStandaloneTargetResolver(targets2, clientOptions = {}) {
+  if (targets2.length === 0 && !clientOptions.allowEmpty) {
     throw new Error("\u81F3\u5C11\u9700\u8981\u914D\u7F6E\u4E00\u53F0 QtGateway \u76EE\u6807\u7F51\u5173");
   }
   const clients = /* @__PURE__ */ new Map();
@@ -41181,22 +43315,22 @@ function createStandaloneTargetResolver(targets, clientOptions = {}) {
     return client;
   };
   return {
-    listTargets: async () => targets.map((item) => ({ id: item.id, name: item.name })),
+    listTargets: async () => targets2.map((item) => ({ id: item.id, name: item.name })),
     resolve: async (target) => {
-      if (targets.length === 0) {
+      if (targets2.length === 0) {
         throw new Error("\u5F53\u524D\u5C1A\u672A\u914D\u7F6E\u4EFB\u4F55 QtGateway \u76EE\u6807\u7F51\u5173");
       }
       const normalized = target?.trim();
       let matched;
       if (!normalized) {
-        if (targets.length === 1) {
-          matched = targets[0];
+        if (targets2.length === 1) {
+          matched = targets2[0];
         } else {
-          const names = targets.map((item) => `${item.name}(${item.id})`).join("\u3001");
+          const names = targets2.map((item) => `${item.name}(${item.id})`).join("\u3001");
           throw new Error(`\u5F53\u524D\u914D\u7F6E\u4E86\u591A\u53F0\u7F51\u5173\uFF08${names}\uFF09\uFF0C\u8BF7\u5728 target \u53C2\u6570\u4E2D\u6307\u5B9A\u7F51\u5173\u540D\u79F0\u6216 ID`);
         }
       } else {
-        matched = targets.find((item) => item.id === normalized || item.name === normalized);
+        matched = targets2.find((item) => item.id === normalized || item.name === normalized);
         if (!matched) {
           throw new Error(`\u672A\u627E\u5230\u76EE\u6807\u7F51\u5173\u300C${normalized}\u300D`);
         }
@@ -41227,9 +43361,9 @@ var StandaloneMcpHttpConfigSchema = external_exports.object({
 var StandaloneMcpConfigFileSchema = external_exports.object({
   version: external_exports.literal(1),
   scope: McpScopeSchema.optional(),
-  targets: external_exports.array(TargetConfigSchema).min(1, "\u81F3\u5C11\u9700\u8981\u914D\u7F6E\u4E00\u53F0\u7F51\u5173").superRefine((targets, ctx) => {
+  targets: external_exports.array(TargetConfigSchema).min(1, "\u81F3\u5C11\u9700\u8981\u914D\u7F6E\u4E00\u53F0\u7F51\u5173").superRefine((targets2, ctx) => {
     const seen = /* @__PURE__ */ new Set();
-    for (const [index, target] of targets.entries()) {
+    for (const [index, target] of targets2.entries()) {
       if (seen.has(target.id)) {
         ctx.addIssue({
           code: "custom",
@@ -41489,7 +43623,7 @@ var SCOPE_CHOICES = [
   {
     value: "configure",
     label: "configure\uFF08\u914D\u7F6E\u7EF4\u62A4\uFF09",
-    description: "\u5141\u8BB8\u53EA\u8BFB\u8BCA\u65AD\u4E0E\u4FDD\u5B58/\u542F\u52A8\u91C7\u96C6\u914D\u7F6E\uFF0C\u7981\u6B62\u5199\u70B9\u4F4D\u3001\u5220\u9664\u4E0E\u505C\u6B62"
+    description: "\u5141\u8BB8\u8BCA\u65AD\u3001\u8BD5\u8BFB\u3001\u7ACB\u5373\u91C7\u96C6\u4E0E\u4FDD\u5B58/\u542F\u52A8\u91C7\u96C6\u914D\u7F6E\uFF0C\u7981\u6B62\u5199\u70B9\u4F4D\u3001\u5220\u9664\u4E0E\u505C\u6B62"
   },
   {
     value: "readOnly",
@@ -41576,13 +43710,13 @@ function formatTestResultLine(result) {
   }
   return `  \u2717 [${result.id}] ${result.name} (${result.url}) \u8FDE\u901A\u5931\u8D25\uFF1A${result.error ?? "\u672A\u77E5\u9519\u8BEF"} - ${result.durationMs}ms`;
 }
-function printTargetsSummary(targets, print) {
+function printTargetsSummary(targets2, print) {
   print("\u5F53\u524D\u5DF2\u914D\u7F6E\u7F51\u5173\uFF1A");
-  for (const [index, target] of targets.entries()) {
+  for (const [index, target] of targets2.entries()) {
     print(`  ${index + 1}. [${target.id}] ${target.name} -> ${target.url} (\u7528\u6237\u540D: ${target.username}, \u5BC6\u7801: ******)`);
   }
 }
-async function promptSingleTarget(prompt, targets, tester) {
+async function promptSingleTarget(prompt, targets2, tester) {
   let draftUrl;
   let draftId;
   let draftName;
@@ -41593,13 +43727,13 @@ async function promptSingleTarget(prompt, targets, tester) {
       defaultValue: draftUrl,
       validate: (value) => GatewayUrlSchema.safeParse(value).success ? null : "\u8BF7\u8F93\u5165\u5408\u6CD5\u7684 http:// \u6216 https:// \u5730\u5740"
     });
-    const suggestedId = draftId ?? deriveDefaultTargetId(url2, targets);
-    const id = await prompt.ask("\u7F51\u5173 ID\uFF08\u552F\u4E00\u6807\u8BC6\uFF0C\u7528\u4E8E\u591A\u7F51\u5173\u65F6\u6307\u5B9A target\uFF09", {
+    const suggestedId = draftId ?? deriveDefaultTargetId(url2, targets2);
+    const id2 = await prompt.ask("\u7F51\u5173 ID\uFF08\u552F\u4E00\u6807\u8BC6\uFF0C\u7528\u4E8E\u591A\u7F51\u5173\u65F6\u6307\u5B9A target\uFF09", {
       defaultValue: suggestedId
     });
-    const existing = targets.find((item) => item.id === id);
+    const existing = targets2.find((item) => item.id === id2);
     if (existing) {
-      prompt.print(`\u68C0\u6D4B\u5230\u5DF2\u6709\u7F51\u5173 ID\u300C${id}\u300D\uFF0C\u672C\u6B21\u5C06\u66F4\u65B0\u8BE5\u7F51\u5173\u914D\u7F6E\u3002`);
+      prompt.print(`\u68C0\u6D4B\u5230\u5DF2\u6709\u7F51\u5173 ID\u300C${id2}\u300D\uFF0C\u672C\u6B21\u5C06\u66F4\u65B0\u8BE5\u7F51\u5173\u914D\u7F6E\u3002`);
     }
     const name = await prompt.ask("\u7F51\u5173\u663E\u793A\u540D\u79F0", {
       defaultValue: draftName ?? existing?.name ?? deriveDefaultTargetName(url2)
@@ -41613,7 +43747,7 @@ async function promptSingleTarget(prompt, targets, tester) {
       allowEmpty: Boolean(previousPassword)
     });
     const password = inputPassword || previousPassword || "";
-    const candidate = { id, name, url: url2, username, password };
+    const candidate = { id: id2, name, url: url2, username, password };
     const shouldTest = await prompt.confirm("\u662F\u5426\u7ACB\u5373\u6D4B\u8BD5\u8BE5\u7F51\u5173\u8FDE\u901A\u6027\uFF1F", true);
     if (shouldTest) {
       const result = await tester(candidate);
@@ -41622,7 +43756,7 @@ async function promptSingleTarget(prompt, targets, tester) {
         const retry = await prompt.confirm("\u8FDE\u901A\u6027\u6D4B\u8BD5\u672A\u901A\u8FC7\uFF0C\u662F\u5426\u91CD\u65B0\u586B\u5199\u8BE5\u7F51\u5173\u8FDE\u63A5\u4FE1\u606F\uFF1F", true);
         if (retry) {
           draftUrl = url2;
-          draftId = id;
+          draftId = id2;
           draftName = name;
           draftUsername = username;
           draftPassword = password;
@@ -41719,16 +43853,16 @@ async function runSetupWizard(options = {}) {
         return null;
       }
     }
-    const targets = existing ? existing.targets.map((t) => ({ ...t })) : [];
-    if (targets.length === 0) {
+    const targets2 = existing ? existing.targets.map((t) => ({ ...t })) : [];
+    if (targets2.length === 0) {
       prompt.print("\u5C1A\u672A\u914D\u7F6E\u4EFB\u4F55 QtGateway \u7F51\u5173\uFF0C\u5148\u6DFB\u52A0\u7B2C\u4E00\u53F0\u7F51\u5173\uFF1A");
-      const created = await promptSingleTarget(prompt, targets, tester);
-      targets.push(created);
+      const created = await promptSingleTarget(prompt, targets2, tester);
+      targets2.push(created);
     }
     let editingTargets = true;
     while (editingTargets) {
       prompt.print("");
-      printTargetsSummary(targets, prompt.print);
+      printTargetsSummary(targets2, prompt.print);
       const action = await prompt.select(
         "\u8BF7\u9009\u62E9\u7F51\u5173\u6E05\u5355\u64CD\u4F5C\uFF1A",
         [
@@ -41740,35 +43874,35 @@ async function runSetupWizard(options = {}) {
         "next"
       );
       if (action === "add") {
-        const candidate = await promptSingleTarget(prompt, targets, tester);
-        const existingIndex = targets.findIndex((item) => item.id === candidate.id);
+        const candidate = await promptSingleTarget(prompt, targets2, tester);
+        const existingIndex = targets2.findIndex((item) => item.id === candidate.id);
         if (existingIndex >= 0) {
-          targets[existingIndex] = candidate;
+          targets2[existingIndex] = candidate;
         } else {
-          targets.push(candidate);
+          targets2.push(candidate);
         }
       } else if (action === "delete") {
-        if (targets.length <= 1) {
+        if (targets2.length <= 1) {
           prompt.print("\u81F3\u5C11\u9700\u8981\u4FDD\u7559\u4E00\u53F0\u7F51\u5173\uFF1B\u5982\u9700\u66FF\u6362\uFF0C\u8BF7\u5148\u6DFB\u52A0\u65B0\u7F51\u5173\u6216\u4F7F\u7528\u76F8\u540C ID \u66F4\u65B0\u3002");
           continue;
         }
         const targetId = await prompt.select(
           "\u8BF7\u9009\u62E9\u8981\u5220\u9664\u7684\u7F51\u5173\uFF1A",
-          targets.map((item) => ({
+          targets2.map((item) => ({
             value: item.id,
             label: `[${item.id}] ${item.name} (${item.url})`
           }))
         );
-        const targetItem = targets.find((item) => item.id === targetId);
+        const targetItem = targets2.find((item) => item.id === targetId);
         if (targetItem && await prompt.confirm(`\u786E\u8BA4\u5220\u9664\u7F51\u5173\u300C${targetItem.name} (${targetItem.id})\u300D\uFF1F`, false)) {
-          const idx = targets.findIndex((item) => item.id === targetId);
+          const idx = targets2.findIndex((item) => item.id === targetId);
           if (idx >= 0) {
-            targets.splice(idx, 1);
+            targets2.splice(idx, 1);
           }
         }
       } else if (action === "test") {
         prompt.print("\u6B63\u5728\u6D4B\u8BD5\u7F51\u5173\u8FDE\u901A\u6027...");
-        for (const item of targets) {
+        for (const item of targets2) {
           const result = await tester(item);
           prompt.print(formatTestResultLine(result));
         }
@@ -41787,7 +43921,7 @@ async function runSetupWizard(options = {}) {
     const nextConfig = {
       version: 1,
       scope,
-      targets,
+      targets: targets2,
       ...httpConfig ? { http: httpConfig } : {}
     };
     await saveConfigFile(nextConfig, configPath);
@@ -41839,8 +43973,8 @@ async function runStatusCommand(options = {}) {
   print("");
   print(`\u7F51\u5173\u8FDE\u63A5\u914D\u7F6E\uFF08\u6765\u6E90\uFF1A${targetSource}\uFF09\uFF1A`);
   try {
-    const targets = loadStandaloneGatewayTargets(env, configFile);
-    for (const item of targets) {
+    const targets2 = loadStandaloneGatewayTargets(env, configFile);
+    for (const item of targets2) {
       print(`  - [${item.id}] ${item.name} -> ${item.url} (\u7528\u6237\u540D: ${item.username}, \u5BC6\u7801: ******)`);
     }
   } catch (error62) {
@@ -42027,8 +44161,8 @@ async function main() {
   const configPath = getDefaultConfigPath({ configPath: parsed.configPath });
   const configFile = await loadConfigFile(configPath);
   const useHttp = parsed.http || process.env.MCP_TRANSPORT === "http";
-  const targets = loadStandaloneGatewayTargets(process.env, configFile, { allowEmpty: !useHttp });
-  const resolver = createStandaloneTargetResolver(targets, { allowEmpty: !useHttp });
+  const targets2 = loadStandaloneGatewayTargets(process.env, configFile, { allowEmpty: !useHttp });
+  const resolver = createStandaloneTargetResolver(targets2, { allowEmpty: !useHttp });
   if (useHttp) {
     const tokens = loadMcpHttpTokens(process.env, configFile);
     const host = process.env.MCP_HOST?.trim() || configFile?.http?.host || "127.0.0.1";
@@ -42039,7 +44173,7 @@ async function main() {
       host,
       port
     });
-    console.error(JSON.stringify({ message: "qtgateway-mcp HTTP \u670D\u52A1\u5DF2\u542F\u52A8", url: `${url2}/mcp`, targets: targets.length }));
+    console.error(JSON.stringify({ message: "qtgateway-mcp HTTP \u670D\u52A1\u5DF2\u542F\u52A8", url: `${url2}/mcp`, targets: targets2.length }));
     const shutdown2 = () => {
       void close().finally(() => {
         resolver.close();

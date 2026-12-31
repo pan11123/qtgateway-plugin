@@ -1,6 +1,6 @@
 {
   "name": "qtgateway-mcp",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "QtGateway 独立 MCP 服务（支持 stdio 与 Streamable HTTP）与网关 HTTP 客户端",

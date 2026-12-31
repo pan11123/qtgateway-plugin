@@ -80,7 +80,7 @@ const SCOPE_CHOICES: readonly PromptChoice<McpScope>[] = [
   {
     value: 'configure',
     label: 'configure（配置维护）',
-    description: '允许只读诊断与保存/启动采集配置，禁止写点位、删除与停止',
+    description: '允许诊断、试读、立即采集与保存/启动采集配置，禁止写点位、删除与停止',
   },
   {
     value: 'readOnly',

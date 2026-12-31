@@ -1,7 +1,9 @@
 import { z } from 'zod';
+import { checkNodeSubscriptions } from './batch.js';
 import {
   defineGatewayTool,
   PluginConfigurationSchema,
+  prepareUpdate,
   resolveVersion,
   runAuditedGatewayWrite,
   runGatewayRead,
@@ -9,6 +11,15 @@ import {
   type GatewayToolDeps,
   type McpToolDefinition,
 } from './helpers.js';
+import { configPageDetailSchema, pageView } from './inspection.js';
+
+const queryFields: Record<string, string[]> = {
+  applications: ['keyword', 'isEnabled', 'page', 'pageSize'],
+  applicationDetail: ['applicationId'],
+  subscriptionOptions: [],
+  subscriptions: ['applicationId', 'southboundNodeName', 'logicalDeviceName', 'deviceName', 'mappingTemplateName', 'isEnabled', 'page', 'pageSize'],
+  subscriptionDetail: ['applicationId', 'subscriptionId'],
+};
 
 /**
  * 构建北向应用与逻辑设备订阅工具（5 个）。
@@ -20,24 +31,37 @@ export function createNorthboundToolDefinitions(deps: GatewayToolDeps): McpToolD
   return [
     defineGatewayTool({
       name: 'gateway_query_northbound',
+      validateExtraKeys: true,
       title: '查询北向应用与订阅',
       description: '查询网关北向应用列表/详情、可订阅的南向逻辑设备选项、以及北向应用的设备订阅列表。',
       minScope: 'readOnly',
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
       inputSchema: {
         target: targetSchema,
+        detail: configPageDetailSchema,
         resource: z.enum(['applications', 'applicationDetail', 'subscriptionOptions', 'subscriptions', 'subscriptionDetail']),
         applicationId: z.number().int().positive().optional(),
         subscriptionId: z.number().int().positive().optional(),
-        keyword: z.string().optional(),
-        page: z.number().int().min(1).default(1),
-        pageSize: z.number().int().min(1).max(200).default(50),
+        keyword: z.string().optional().describe('仅按应用名称搜索，订阅请使用下面的专用筛选字段'),
+        southboundNodeName: z.string().min(1).optional(),
+        logicalDeviceName: z.string().min(1).optional(),
+        deviceName: z.string().min(1).optional().describe('北向设备标识'),
+        mappingTemplateName: z.string().min(1).optional(),
+        isEnabled: z.union([z.boolean(), z.array(z.boolean()).min(1).max(2)]).optional().describe('订阅可多选，应用列表只接受单个布尔值'),
+        page: z.number().int().min(1).optional(),
+        pageSize: z.number().int().min(1).max(200).optional(),
       },
-      execute: ({ target, resource, applicationId, subscriptionId, keyword, page, pageSize }) =>
+      execute: ({ target, detail, resource, ...params }) =>
         runGatewayRead(deps, target, (client) => {
+          const allowed = queryFields[resource]!;
+          const invalid = Object.keys(params).filter(key => !allowed.includes(key));
+          if (invalid.length) throw new Error(`${resource} 不支持 ${invalid.join('、')}，可用字段为 ${allowed.join('、') || '无'}`);
+          const { applicationId, subscriptionId, keyword, page = 1, pageSize = 50, isEnabled,
+            southboundNodeName, logicalDeviceName, deviceName, mappingTemplateName } = params;
           switch (resource) {
             case 'applications':
-              return client.northboundApplications({ keyword, page, pageSize });
+              if (Array.isArray(isEnabled)) throw new Error('应用列表的 isEnabled 只接受单个布尔值');
+              return client.northboundApplications({ keyword, isEnabled, page, pageSize });
             case 'applicationDetail':
               if (!applicationId) throw new Error('必须提供 applicationId');
               return client.getNorthboundApplication(applicationId);
@@ -45,12 +69,14 @@ export function createNorthboundToolDefinitions(deps: GatewayToolDeps): McpToolD
               return client.subscriptionLogicalDevices();
             case 'subscriptions':
               if (!applicationId) throw new Error('必须提供 applicationId');
-              return client.northboundSubscriptions(applicationId, { page, pageSize });
+              return client.northboundSubscriptions(applicationId, {
+                southboundNodeName, logicalDeviceName, deviceName, mappingTemplateName, isEnabled, page, pageSize,
+              });
             case 'subscriptionDetail':
               if (!applicationId || !subscriptionId) throw new Error('必须提供 applicationId 与 subscriptionId');
               return client.getNorthboundSubscription(applicationId, subscriptionId);
           }
-        }),
+        }).then(result => pageView(result, detail)),
     }),
 
     defineGatewayTool({
@@ -64,7 +90,7 @@ export function createNorthboundToolDefinitions(deps: GatewayToolDeps): McpToolD
         applicationId: z.number().int().positive().optional().describe('传入时为修改，省略为新建'),
         name: z.string().min(1),
         description: z.string().nullable().optional(),
-        pluginConfiguration: PluginConfigurationSchema,
+        pluginConfiguration: PluginConfigurationSchema.optional().describe('新建必填。更新时省略则保留，传入时须提供完整插件配置'),
         clearPassword: z.boolean().default(false),
         version: z.number().int().nonnegative().optional(),
       },
@@ -77,16 +103,13 @@ export function createNorthboundToolDefinitions(deps: GatewayToolDeps): McpToolD
           summary: `${applicationId ? `更新北向应用 #${applicationId}` : '新建北向应用'}（${name}）`,
           call: async (client) => {
             if (!applicationId) {
+              if (!pluginConfiguration) throw new Error('新建北向应用必须提供 pluginConfiguration');
               return client.createNorthboundApplication({ name, description: description ?? null, pluginConfiguration });
             }
-            const ver = await resolveVersion(version, () => client.getNorthboundApplication(applicationId));
-            return client.updateNorthboundApplication(applicationId, {
-              name,
-              description: description ?? null,
-              pluginConfiguration,
-              clearPassword,
-              version: ver,
-            });
+            const update = await prepareUpdate(applicationId, version, { name, description, pluginConfiguration, clearPassword },
+              ['pluginConfiguration', 'description', 'filterNonNull', 'filterValueChanged', 'fullReportIntervalSeconds', 'minReportIntervalSeconds'],
+              () => client.getNorthboundApplication(applicationId));
+            return client.updateNorthboundApplication(applicationId, { ...update.body, version: update.version });
           },
         }),
     }),
@@ -94,7 +117,7 @@ export function createNorthboundToolDefinitions(deps: GatewayToolDeps): McpToolD
     defineGatewayTool({
       name: 'gateway_save_northbound_subscription',
       title: '保存北向订阅',
-      description: '创建/更新单条北向逻辑设备订阅，或按南向节点批量订阅全部设备。',
+      description: '创建或更新单条订阅。整节点用 subscribeNode，传 applicationId、southboundNodeId、mappingTemplateId，已订阅设备跳过，新订阅启用。请核对失败项和缺失字段。',
       minScope: 'configure',
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
       inputSchema: {
@@ -106,7 +129,7 @@ export function createNorthboundToolDefinitions(deps: GatewayToolDeps): McpToolD
         southboundNodeId: z.number().int().positive().optional(),
         mappingTemplateId: z.number().int().positive(),
         deviceName: z.string().optional().describe('对外设备标识，仅含字母/数字/下划线'),
-        isEnabled: z.boolean().default(true),
+        isEnabled: z.boolean().optional(),
         version: z.number().int().nonnegative().optional(),
       },
       execute: ({ target, applicationId, mode, subscriptionId, logicalDeviceId, southboundNodeId, mappingTemplateId, deviceName, isEnabled, version }, context) =>
@@ -115,6 +138,7 @@ export function createNorthboundToolDefinitions(deps: GatewayToolDeps): McpToolD
           requiredScope: 'configure',
           toolName: 'gateway_save_northbound_subscription',
           action: mode,
+          checkResult: mode === 'subscribeNode' ? checkNodeSubscriptions : undefined,
           summary:
             mode === 'subscribeNode'
               ? `北向应用 #${applicationId} 批量订阅南向节点 #${southboundNodeId}`
@@ -122,6 +146,9 @@ export function createNorthboundToolDefinitions(deps: GatewayToolDeps): McpToolD
           call: async (client) => {
             if (mode === 'subscribeNode') {
               if (!southboundNodeId) throw new Error('按节点订阅必须提供 southboundNodeId');
+              if (subscriptionId || logicalDeviceId || deviceName !== undefined || version !== undefined || isEnabled === false) {
+                throw new Error('整节点订阅会为未订阅设备创建启用的订阅，不能同时指定单条订阅参数或停用状态');
+              }
               return client.subscribeNorthboundNode(applicationId, { southboundNodeId, mappingTemplateId });
             }
             if (!logicalDeviceId || !deviceName) {
@@ -132,20 +159,14 @@ export function createNorthboundToolDefinitions(deps: GatewayToolDeps): McpToolD
                 logicalDeviceId,
                 mappingTemplateId,
                 deviceName,
-                isEnabled,
+                isEnabled: isEnabled ?? true,
               });
             }
             if (!subscriptionId) throw new Error('更新订阅必须提供 subscriptionId');
-            const ver = await resolveVersion(version, () =>
-              client.getNorthboundSubscription(applicationId, subscriptionId),
-            );
-            return client.updateNorthboundSubscription(applicationId, subscriptionId, {
-              logicalDeviceId,
-              mappingTemplateId,
-              deviceName,
-              isEnabled,
-              version: ver,
-            });
+            const update = await prepareUpdate(subscriptionId, version,
+              { logicalDeviceId, mappingTemplateId, deviceName, isEnabled }, ['isEnabled'],
+              () => client.getNorthboundSubscription(applicationId, subscriptionId));
+            return client.updateNorthboundSubscription(applicationId, subscriptionId, { ...update.body, version: update.version });
           },
         }),
     }),

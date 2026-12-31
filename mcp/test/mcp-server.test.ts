@@ -128,9 +128,12 @@ describe('createGatewayMcpServer 三档权限与工具执行', () => {
       expect(writeRes.isError).not.toBe(true);
       const parsed = JSON.parse((writeRes.content as Array<{ text: string }>)[0]?.text ?? '{}') as {
         ok: boolean;
-        data: { matched: boolean; readbackValue: number };
+        data: { pointId: number; success: boolean; requestedValue: string; writtenRawValue: string | null };
       };
-      expect(parsed).toMatchObject({ ok: true, data: { matched: true, readbackValue: 268 } });
+      expect(parsed).toMatchObject({
+        ok: true,
+        data: { pointId: 10, success: true, requestedValue: '268', writtenRawValue: '268' },
+      });
     } finally {
       await conn.close();
     }

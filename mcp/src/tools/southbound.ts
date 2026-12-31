@@ -2,6 +2,7 @@ import { z } from 'zod';
 import {
   defineGatewayTool,
   PluginConfigurationSchema,
+  prepareUpdate,
   resolveVersion,
   runAuditedGatewayWrite,
   runGatewayRead,
@@ -9,16 +10,18 @@ import {
   type GatewayToolDeps,
   type McpToolDefinition,
 } from './helpers.js';
+import { configPageDetailSchema, pageView } from './inspection.js';
+import { intervalSchema, nodeSchedule, requireDevicePolling, schedule, southboundCapabilities } from './scheduling.js';
 
-const PointPayloadSchema = z.object({
+export const PointPayloadSchema = z.object({
   name: z.string().min(1).describe('点位名称（建议中文语义名）'),
-  isEnabled: z.boolean().default(true),
-  readEnabled: z.boolean().default(true),
-  writeEnabled: z.boolean().default(false),
+  isEnabled: z.boolean().optional(),
+  readEnabled: z.boolean().optional(),
+  writeEnabled: z.boolean().optional(),
   pluginConfiguration: PluginConfigurationSchema.nullable().optional(),
   dataType: z
     .enum(['boolean', 'int16', 'uint16', 'int32', 'uint32', 'int64', 'uint64', 'float', 'double', 'string', 'bytes'])
-    .default('float'),
+    .optional(),
   multiplier: z.number().nullable().optional(),
   decimalPlaces: z.number().int().nullable().optional(),
   unit: z.string().nullable().optional(),
@@ -27,6 +30,8 @@ const PointPayloadSchema = z.object({
   readExpression: z.string().nullable().optional(),
   writeExpression: z.string().nullable().optional(),
 });
+
+const newPointDefaults = { isEnabled: true, readEnabled: true, writeEnabled: false, dataType: 'float' };
 
 /**
  * 构建网关南向节点、逻辑设备、点位配置及设备写入工具（7 个）。
@@ -44,6 +49,7 @@ export function createSouthboundToolDefinitions(deps: GatewayToolDeps): McpToolD
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
       inputSchema: {
         target: targetSchema,
+        detail: configPageDetailSchema,
         resource: z.enum(['nodes', 'nodeDetail', 'nodeRuntime', 'devices', 'deviceDetail', 'points', 'pointDetail']),
         nodeId: z.number().int().positive().optional(),
         deviceId: z.number().int().positive().optional(),
@@ -52,7 +58,7 @@ export function createSouthboundToolDefinitions(deps: GatewayToolDeps): McpToolD
         page: z.number().int().min(1).default(1),
         pageSize: z.number().int().min(1).max(200).default(50),
       },
-      execute: ({ target, resource, nodeId, deviceId, pointId, keyword, page, pageSize }) =>
+      execute: ({ target, detail, resource, nodeId, deviceId, pointId, keyword, page, pageSize }) =>
         runGatewayRead(deps, target, (client) => {
           switch (resource) {
             case 'nodes':
@@ -76,24 +82,25 @@ export function createSouthboundToolDefinitions(deps: GatewayToolDeps): McpToolD
               if (!pointId) throw new Error('必须提供 pointId');
               return client.getPoint(pointId);
           }
-        }),
+        }).then(result => pageView(result, detail)),
     }),
 
     defineGatewayTool({
       name: 'gateway_save_southbound_node',
       title: '保存南向节点',
-      description: '创建或修改南向节点配置；修改时省略 version 会自动读取最新修订号。',
+      description: '创建或修改南向节点。节点级轮询新建必填周期，更新省略则保留，其他调度方式不填。修改时传所见版本。',
       minScope: 'configure',
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
       inputSchema: {
         target: targetSchema,
         nodeId: z.number().int().positive().optional().describe('传入时为修改，省略为新建'),
         name: z.string().min(1),
-        pluginConfiguration: PluginConfigurationSchema,
-        isEnabled: z.boolean().default(true),
-        timeoutMilliseconds: z.number().int().positive().default(5000),
-        retryCount: z.number().int().min(0).default(3),
-        retryDelayMilliseconds: z.number().int().min(0).default(1000),
+        pluginConfiguration: PluginConfigurationSchema.optional().describe('新建必填。更新时省略则保留，传入时须提供完整插件配置'),
+        collectionIntervalMilliseconds: intervalSchema.nullish().describe('节点级轮询周期，修改影响本节点全部设备'),
+        isEnabled: z.boolean().optional(),
+        timeoutMilliseconds: z.number().int().positive().optional(),
+        retryCount: z.number().int().min(0).optional(),
+        retryDelayMilliseconds: z.number().int().min(0).optional(),
         version: z.number().int().nonnegative().optional(),
       },
       execute: ({ target, nodeId, version, ...body }, context) =>
@@ -104,11 +111,36 @@ export function createSouthboundToolDefinitions(deps: GatewayToolDeps): McpToolD
           action: nodeId ? 'update' : 'create',
           summary: `${nodeId ? `更新南向节点 #${nodeId}` : '新建南向节点'}（${body.name}）`,
           call: async (client) => {
-            if (!nodeId) {
-              return client.createSouthboundNode(body);
+            if (!nodeId && !body.pluginConfiguration) throw new Error('新建南向节点必须提供 pluginConfiguration');
+            const update = nodeId ? await prepareUpdate(nodeId, version, body,
+              ['pluginConfiguration', 'isEnabled', 'timeoutMilliseconds', 'retryCount', 'retryDelayMilliseconds',
+                'runtimePolicy', 'collectionIntervalMilliseconds'],
+              () => client.getSouthboundNode(nodeId),
+              (row, key) => key === 'collectionIntervalMilliseconds' ? row[key] ?? null : row[key]) : undefined;
+            const input = update?.body ?? body;
+            const { pluginId } = PluginConfigurationSchema.parse(input.pluginConfiguration);
+            const mode = schedule(await southboundCapabilities(client), pluginId);
+            const interval = input.collectionIntervalMilliseconds;
+            if (mode === 'node-batch' && !intervalSchema.safeParse(interval).success) {
+              throw new Error('节点轮询必须提供 1000～86400000 毫秒的节点采集周期');
             }
-            const currentVersion = await resolveVersion(version, () => client.getSouthboundNode(nodeId));
-            return client.updateSouthboundNode(nodeId, { ...body, version: currentVersion });
+            if (mode !== 'node-batch' && interval != null) throw new Error('该插件不接受节点采集周期');
+            if (!nodeId || !update) return client.createSouthboundNode({
+              isEnabled: true, timeoutMilliseconds: 5000, retryCount: 3, retryDelayMilliseconds: 1000, ...body,
+            });
+            const saved = await client.updateSouthboundNode(nodeId, { ...input, version: update.version });
+            if (mode !== 'node-batch') return saved;
+            // 此时写入已受理，回查失败时不能让调用方误以为可以重新提交。
+            try {
+              const current = await client.getSouthboundNode(nodeId);
+              const check = z.object({ id: z.literal(nodeId), version: z.number(), name: z.string(),
+                collectionIntervalMilliseconds: intervalSchema }).parse(current);
+              if (check.version !== (saved as { version: number }).version || check.version <= update.version ||
+                  check.name !== body.name.trim() || check.collectionIntervalMilliseconds !== interval) throw new Error();
+              return current;
+            } catch {
+              throw new Error(`节点 #${nodeId} 已提交，回查未能确认版本、名称或周期，请重新查询，勿重复写入`);
+            }
           },
         }),
     }),
@@ -116,7 +148,7 @@ export function createSouthboundToolDefinitions(deps: GatewayToolDeps): McpToolD
     defineGatewayTool({
       name: 'gateway_save_logical_device',
       title: '保存逻辑设备',
-      description: '在指定南向节点下创建或修改逻辑设备。',
+      description: '在指定南向节点下创建或修改单台逻辑设备。批量改采集周期用 gateway_set_collection_interval，批量启用用 gateway_batch_enable。',
       minScope: 'configure',
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
       inputSchema: {
@@ -124,8 +156,8 @@ export function createSouthboundToolDefinitions(deps: GatewayToolDeps): McpToolD
         nodeId: z.number().int().positive(),
         deviceId: z.number().int().positive().optional().describe('传入时为修改，省略为新建'),
         name: z.string().min(1),
-        collectionIntervalMilliseconds: z.number().int().positive().default(5000),
-        isEnabled: z.boolean().default(true),
+        collectionIntervalMilliseconds: intervalSchema.nullish().describe('设备级轮询新建必填，节点级轮询与事件驱动留空'),
+        isEnabled: z.boolean().optional(),
         pluginConfiguration: PluginConfigurationSchema.nullable().optional(),
         description: z.string().nullable().optional(),
         version: z.number().int().nonnegative().optional(),
@@ -138,11 +170,19 @@ export function createSouthboundToolDefinitions(deps: GatewayToolDeps): McpToolD
           action: deviceId ? 'update' : 'create',
           summary: `${deviceId ? `更新逻辑设备 #${deviceId}` : `在节点 #${nodeId} 新建逻辑设备`}（${body.name}）`,
           call: async (client) => {
-            if (!deviceId) {
-              return client.createLogicalDevice(nodeId, body);
+            const update = deviceId ? await prepareUpdate(deviceId, version, body,
+              ['collectionIntervalMilliseconds', 'isEnabled', 'pluginConfiguration', 'description'],
+              () => client.getLogicalDevice(nodeId, deviceId)) : undefined;
+            const input = update?.body ?? body;
+            const mode = await nodeSchedule(client, nodeId);
+            if (input.collectionIntervalMilliseconds != null) requireDevicePolling(mode);
+            if (mode === 'device' && !intervalSchema.safeParse(input.collectionIntervalMilliseconds).success) {
+              throw new Error('设备级轮询必须提供 1000～86400000 毫秒的设备采集周期');
             }
-            const currentVersion = await resolveVersion(version, () => client.getLogicalDevice(nodeId, deviceId));
-            return client.updateLogicalDevice(nodeId, deviceId, { ...body, version: currentVersion });
+            if (!deviceId || !update) return client.createLogicalDevice(nodeId, {
+              isEnabled: true, ...body, collectionIntervalMilliseconds: body.collectionIntervalMilliseconds ?? null,
+            });
+            return client.updateLogicalDevice(nodeId, deviceId, { ...input, version: update.version });
           },
         }),
     }),
@@ -176,15 +216,16 @@ export function createSouthboundToolDefinitions(deps: GatewayToolDeps): McpToolD
           call: async (client) => {
             if (mode === 'batchCreate') {
               if (!points?.length) throw new Error('批量建点必须提供 points 数组');
-              return client.batchCreatePoints(nodeId, deviceId, points);
+              return client.batchCreatePoints(nodeId, deviceId, points.map(p => ({ ...newPointDefaults, ...p })));
             }
             if (!point) throw new Error('必须提供 point 配置');
             if (mode === 'createOne') {
-              return client.createPoint(nodeId, deviceId, point);
+              return client.createPoint(nodeId, deviceId, { ...newPointDefaults, ...point });
             }
             if (!pointId) throw new Error('更新点位必须提供 pointId');
-            const currentVersion = await resolveVersion(version, () => client.getPoint(pointId));
-            return client.updatePoint(nodeId, deviceId, pointId, { ...point, version: currentVersion });
+            const update = await prepareUpdate(pointId, version, point, Object.keys(PointPayloadSchema.shape),
+              () => client.getPoint(pointId));
+            return client.updatePoint(nodeId, deviceId, pointId, { ...update.body, version: update.version });
           },
         }),
     }),
@@ -333,7 +374,7 @@ export function createSouthboundToolDefinitions(deps: GatewayToolDeps): McpToolD
     defineGatewayTool({
       name: 'gateway_write_point',
       title: '向现场设备写入点位',
-      description: '向现场真实设备测试写入单个点位并真实回读（高风险物理写入，需要 full 权限且强制人工确认）。',
+      description: '向现场真实设备测试写入单个点位，按协议写入确认返回并触发后台异步回采（高风险物理写入，需要 full 权限且强制人工确认）。',
       minScope: 'full',
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
       inputSchema: {

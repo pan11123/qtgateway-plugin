@@ -115,7 +115,7 @@ interface RequestOptions {
 }
 
 /** 查询参数，键与值按网关接口的参数名原样传递 */
-export type GatewayQuery = Record<string, string | number | boolean | undefined | null>;
+export type GatewayQuery = Record<string, string | number | number[] | boolean | boolean[] | undefined | null>;
 
 /** 客户端持有的网关会话 */
 interface GatewaySession {
@@ -158,6 +158,7 @@ export class GatewayClient {
   private readonly requestTimeoutMs: number;
   private readonly uploadTimeoutMs: number;
   private session: GatewaySession | null = null;
+  private readonly missingRoutes = new Set<string>();
   /** 在途的登录或续期；并发调用共享它，刷新令牌因此不会被同时使用两次 */
   private pending: Promise<void> | null = null;
 
@@ -231,6 +232,26 @@ export class GatewayClient {
     return this.request('GET', '/api/history', query);
   }
 
+  /** 旧网关没有统计路由时返回 undefined，按客户端和路由分别记住缺失的能力。 */
+  async statistics(resource: 'history' | 'diagnostic-logs', query: GatewayQuery): Promise<unknown> {
+    return this.optionalRoute(resource, () => this.request('GET', `/api/${resource}/statistics`, query));
+  }
+
+  // 仅路由缺失允许降级。权限、业务 404、设备故障及超时都不能触发第二次现场操作。
+  private async optionalRoute(key: string, call: () => Promise<unknown>): Promise<unknown> {
+    if (this.missingRoutes.has(key)) return undefined;
+    try {
+      return await call();
+    } catch (error) {
+      if (error instanceof GatewayError && (error.status === 404 || error.status === 405) &&
+          (error.code === null || error.code === 'NOT_FOUND')) {
+        this.missingRoutes.add(key);
+        return undefined;
+      }
+      throw error;
+    }
+  }
+
   /** 南向插件目录 */
   southboundPlugins(): Promise<unknown> {
     return this.request('GET', '/api/plugins/southbound');
@@ -243,7 +264,9 @@ export class GatewayClient {
 
   /** 立即采集最新值（范围只能通过查询串传递，严禁携带请求体） */
   collectNow(query: GatewayQuery = {}): Promise<unknown> {
-    return this.request('POST', '/api/data-monitor/actions/collect-now', query);
+    return this.request('POST', '/api/data-monitor/actions/collect-now', query, {
+      timeoutMs: query.waitForCompletion ? Number(query.timeoutMilliseconds ?? 10000) + 3000 : undefined,
+    });
   }
 
   /** 内存变量最新值 */
@@ -321,9 +344,38 @@ export class GatewayClient {
     return this.request('GET', `/api/southbound-nodes/${nodeId}/runtime-status`);
   }
 
+  /** 整节点改周期，节点版本和设备总数共同约束已确认的范围。 */
+  setNodeInterval(nodeId: number, version: number, expectedDeviceCount: number, collectionIntervalMilliseconds: number) {
+    return this.request('POST', '/api/southbound-nodes/actions/batch', {}, { jsonBody: {
+      action: 'SET_COLLECTION_INTERVAL', nodeIds: [nodeId], versions: { [nodeId]: version },
+      expectedDeviceCount, collectionIntervalMilliseconds,
+    } });
+  }
+
+  /** 复用测速模块的单事务写入接口，不启动测速。 */
+  setDeviceIntervals(southboundNodeId: number, logicalDeviceIds: number[], deviceVersions: Record<number, number>,
+    collectionIntervalMilliseconds: number) {
+    return this.request('POST', '/api/debug-tools/collection-benchmark/apply-interval', {}, {
+      jsonBody: { southboundNodeId, logicalDeviceIds, deviceVersions, collectionIntervalMilliseconds },
+    });
+  }
+
+  /** 限定为启用动作，停用和删除仍走各自的单项授权流程。 */
+  batchEnable(kind: 'node' | 'device' | 'point' | 'application', ids: number[], versions: Record<number, number>) {
+    const [resource, key] = ({
+      node: ['southbound-nodes', 'nodeIds'],
+      device: ['logical-devices', 'deviceIds'],
+      point: ['points', 'pointIds'],
+      application: ['northbound-applications', 'applicationIds'],
+    } as const)[kind];
+    return this.request('POST', `/api/${resource}/actions/batch`, {}, {
+      jsonBody: { action: kind === 'point' ? 'ENABLE' : 'START', [key]: ids, versions },
+    });
+  }
+
   /** 测试南向节点候选连接 */
-  testSouthboundNodeConnection(body: unknown): Promise<unknown> {
-    return this.request('POST', '/api/southbound-nodes/actions/test-connection', {}, { jsonBody: body });
+  testSouthboundNodeConnection(body: unknown, timeoutMs?: number): Promise<unknown> {
+    return this.request('POST', '/api/southbound-nodes/actions/test-connection', {}, { jsonBody: body, timeoutMs });
   }
 
   /** 查询逻辑设备列表 */
@@ -426,12 +478,26 @@ export class GatewayClient {
     return this.request('POST', '/api/points/actions/expression-invert', {}, { jsonBody: body });
   }
 
-  /** 测试读取单个点位 */
-  testReadPoint(pointId: number): Promise<unknown> {
-    return this.request('POST', `/api/points/${pointId}/actions/test-read`);
+  /** 使用网关保存的配置探测，旧版路由缺失时由调用方读取配置再测试。 */
+  testSavedConnection(kind: 'southboundNode' | 'northboundEndpoint', id: number): Promise<unknown> {
+    const path = kind === 'southboundNode'
+      ? `/api/southbound-nodes/${id}/actions/test-saved-connection`
+      : `/api/northbound-applications/${id}/actions/test-saved-endpoint`;
+    return this.optionalRoute(kind, () => this.request('POST', path, {}, { timeoutMs: 33000 }));
   }
 
-  /** 测试写入并真实回读单个点位 */
+  /** 返回逐点结果。仅旧版网关缺少路由时返回 undefined。 */
+  testReadPoints(pointIds: number[]): Promise<unknown> {
+    return this.optionalRoute('testReadPoints', () =>
+      this.request('POST', '/api/points/actions/test-read', {}, { jsonBody: { pointIds }, timeoutMs: 33000 }));
+  }
+
+  /** 测试读取单个点位 */
+  testReadPoint(pointId: number): Promise<unknown> {
+    return this.request('POST', `/api/points/${pointId}/actions/test-read`, {}, { timeoutMs: 33000 });
+  }
+
+  /** 测试写入单个点位 */
   testWritePoint(pointId: number, body: { value: unknown; confirmed: true; version: number }): Promise<unknown> {
     return this.request('POST', `/api/points/${pointId}/actions/test-write`, {}, { jsonBody: body });
   }
@@ -482,17 +548,17 @@ export class GatewayClient {
   }
 
   /** 测试未保存的北向端点配置 */
-  testUnsavedNorthboundEndpoint(body: unknown): Promise<unknown> {
-    return this.request('POST', '/api/northbound-applications/actions/test-endpoint', {}, { jsonBody: body });
+  testUnsavedNorthboundEndpoint(body: unknown, timeoutMs = 13000): Promise<unknown> {
+    return this.request('POST', '/api/northbound-applications/actions/test-endpoint', {}, { jsonBody: body, timeoutMs });
   }
 
   /** 测试已保存北向应用的端点配置 */
-  testNorthboundEndpoint(applicationId: number, body: unknown): Promise<unknown> {
+  testNorthboundEndpoint(applicationId: number, body: unknown, timeoutMs = 13000): Promise<unknown> {
     return this.request(
       'POST',
       `/api/northbound-applications/${applicationId}/actions/test-endpoint`,
       {},
-      { jsonBody: body },
+      { jsonBody: body, timeoutMs },
     );
   }
 
@@ -595,6 +661,16 @@ export class GatewayClient {
     return this.request('POST', '/api/mapping-templates/definition', {}, { jsonBody: body });
   }
 
+  /** 只更新模板基本信息与报文，保留原字段和值映射。 */
+  updateMappingTemplate(templateId: number, body: unknown): Promise<unknown> {
+    return this.request('PATCH', `/api/mapping-templates/${templateId}`, {}, { jsonBody: body });
+  }
+
+  /** 只替换目标字段的值映射，网关在事务内校验模板、字段与原有值映射版本。 */
+  replaceMappingFieldValues(templateId: number, fieldId: number, body: unknown): Promise<unknown> {
+    return this.request('PUT', `/api/mapping-templates/${templateId}/fields/${fieldId}/values`, {}, { jsonBody: body });
+  }
+
   /** 原子更新字段映射模板聚合（模板、字段与值映射） */
   updateMappingTemplateDefinition(templateId: number, body: unknown): Promise<unknown> {
     return this.request('PUT', `/api/mapping-templates/${templateId}/definition`, {}, { jsonBody: body });
@@ -647,7 +723,9 @@ export class GatewayClient {
   ): Promise<unknown> {
     const search = new URLSearchParams();
     for (const [key, value] of Object.entries(query)) {
-      if (value !== undefined && value !== null) {
+      if (Array.isArray(value)) {
+        for (const id of value) search.append(key, String(id));
+      } else if (value !== undefined && value !== null) {
         search.set(key, String(value));
       }
     }
@@ -852,16 +930,15 @@ async function readData(response: Response): Promise<unknown> {
   }
   if (!response.ok) {
     // 网关的失败响应是 Problem Details；反向代理的错误页等不是 JSON 的响应也要能报告状态码
-    if (isJsonObject(json) && typeof json.title === 'string') {
-      throw new GatewayError(
-        response.status,
-        typeof json.code === 'string' ? json.code : null,
-        json.title,
-        typeof json.detail === 'string' ? json.detail : null,
-        typeof json.traceId === 'string' ? json.traceId : null,
-      );
-    }
-    throw new GatewayError(response.status, null, response.statusText || `HTTP ${response.status}`, null, null);
+    // 部分网关只给出业务码。丢失它会将业务 404 误判为缺少接口，再次发起现场探测。
+    const problem = isJsonObject(json) ? json : {};
+    throw new GatewayError(
+      response.status,
+      typeof problem.code === 'string' ? problem.code : null,
+      typeof problem.title === 'string' ? problem.title : response.statusText || `HTTP ${response.status}`,
+      typeof problem.detail === 'string' ? problem.detail : null,
+      typeof problem.traceId === 'string' ? problem.traceId : null,
+    );
   }
   if (response.status === 204 && text.length === 0) {
     return null;

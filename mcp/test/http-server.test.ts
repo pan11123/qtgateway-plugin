@@ -12,7 +12,11 @@ const TOKEN_READONLY = 'tok-readonly-123';
 const TOKEN_CONFIGURE = 'tok-configure-456';
 
 beforeAll(async () => {
-  gateway = await startMiniFakeGateway();
+  const subscription = { id: 8, northboundApplicationId: 1, logicalDeviceId: 2, deviceName: 'kt8', mappingTemplateId: 9, isEnabled: false, version: 1 };
+  const path = '/api/northbound-applications/1/subscriptions/8';
+  gateway = await startMiniFakeGateway(
+    url => url.pathname === path ? subscription : undefined,
+    url => url.pathname === path ? { subscription: { ...subscription, logicalDeviceId: 4, version: 2 } } : undefined);
   resolver = createStandaloneTargetResolver([
     { id: 'gw-1', name: '1号网关', url: gateway.baseUrl, username: 'center', password: 'secret' },
   ]);
@@ -58,6 +62,17 @@ describe('startMcpHttpServer Streamable HTTP 鉴权与无状态调用', () => {
     const roTools = (await roClient.listTools()).tools.map((t) => t.name);
     expect(roTools).toContain('gateway_query_southbound');
     expect(roTools).not.toContain('gateway_save_southbound_node');
+    expect(roTools).not.toContain('gateway_set_collection_interval');
+    expect(roTools).not.toContain('gateway_batch_enable');
+    expect(roTools).toContain('gateway_analyze_collection');
+    expect(roTools).toContain('gateway_analyze_logs');
+    expect(roTools).toEqual(expect.arrayContaining(['gateway_get_device_profile', 'gateway_analyze_dependencies',
+      'gateway_validate_configuration', 'gateway_compare_history', 'gateway_trace_command']));
+    expect(roTools).not.toContain('gateway_batch_update_configuration');
+    expect(roTools).not.toContain('gateway_collect_now');
+    expect(roTools).not.toContain('gateway_test_connection');
+    const blocked = await roClient.callTool({ name: 'gateway_query_monitor_values', arguments: { action: 'collectNow' } });
+    expect(blocked.isError).toBe(true);
     const roCall = await roClient.callTool({
       name: 'gateway_get_runtime_overview',
       arguments: { resource: 'systemStatus' },
@@ -72,7 +87,31 @@ describe('startMcpHttpServer Streamable HTTP 鉴权与无状态调用', () => {
     await cfgClient.connect(cfgTransport);
     const cfgTools = (await cfgClient.listTools()).tools.map((t) => t.name);
     expect(cfgTools).toContain('gateway_save_southbound_node');
+    expect(cfgTools).toContain('gateway_set_collection_interval');
+    expect(cfgTools).toContain('gateway_batch_enable');
+    expect(cfgTools).toContain('gateway_batch_update_configuration');
+    expect(cfgTools).toContain('gateway_collect_now');
+    expect(cfgTools).toContain('gateway_test_connection');
     expect(cfgTools).not.toContain('gateway_write_point');
     await cfgClient.close();
+  });
+
+  it('同一网关的 HTTP 预览可以跨请求提交，提交成功后不能重复使用', async () => {
+    const client = new Client({ name: 'config-preview', version: '1' });
+    await client.connect(new StreamableHTTPClientTransport(new URL(`${httpServer.url}/mcp`), {
+      requestInit: { headers: { authorization: `Bearer ${TOKEN_CONFIGURE}` } },
+    }));
+    try {
+      const name = 'gateway_batch_update_configuration';
+      const items = [{ kind: 'subscription', applicationId: 1, id: 8, version: 1, patch: { logicalDeviceId: 4 } }];
+      const preview = await client.callTool({ name, arguments: { items } });
+      const { previewId } = JSON.parse((preview.content as { text: string }[])[0]!.text);
+      const apply = { name, arguments: { items, previewId, mode: 'apply' } };
+      expect((await client.callTool(apply)).isError).not.toBe(true);
+      expect((await client.callTool(apply)).isError).toBe(true);
+      expect(gateway.calls.filter(c => c.method === 'PATCH')).toHaveLength(1);
+    } finally {
+      await client.close();
+    }
   });
 });

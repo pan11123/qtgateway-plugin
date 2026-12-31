@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   defineGatewayTool,
+  prepareUpdate,
   resolveVersion,
   runAuditedGatewayWrite,
   runGatewayRead,
@@ -8,12 +9,51 @@ import {
   type GatewayToolDeps,
   type McpToolDefinition,
 } from './helpers.js';
+import { configPageDetailSchema, pageView } from './inspection.js';
 
 const ControlTargetSchema = z.object({
   commandPointId: z.number().int().positive(),
-  variableValue: z.unknown(),
-  writeValue: z.unknown(),
+  passThrough: z.boolean().optional().describe('原值透传时设为 true，单独选择一个命令点位，省略 variableValue 和 writeValue'),
+  variableValue: z.unknown().optional(),
+  writeValue: z.unknown().optional(),
 });
+
+export const variableFields = {
+  name: z.string().min(1),
+  dataType: z
+    .enum(['boolean', 'int16', 'uint16', 'int32', 'uint32', 'int64', 'uint64', 'float', 'double', 'string'])
+    .optional(),
+  updateMode: z.enum(['change', 'interval', 'intervalOrChange']).optional(),
+  intervalMilliseconds: z.number().int().min(100).max(86_400_000).nullable().optional(),
+  expression: z.string().optional(),
+  isEnabled: z.boolean().optional(),
+  historyEnabled: z.boolean().optional(),
+  unit: z.string().nullable().optional(),
+  description: z.string().nullable().optional(),
+  statePointId: z.number().int().positive().nullable().optional(),
+  controlTargets: z.array(ControlTargetSchema).optional(),
+};
+
+// 详情以 JSON 字符串返回，写入接口接收原始 JSON 值，避免把布尔值、数字等二次编码为文本。
+function storedJson(value: unknown): unknown {
+  if (typeof value !== 'string') throw new Error('网关未返回原 JSON 配置，已取消更新');
+  return JSON.parse(value);
+}
+
+export function variableField(row: Record<string, unknown>, key: string) {
+  if (key !== 'controlTargets') return row[key];
+  const targets = z.array(z.object({
+    commandPointId: z.number().int().positive(), passThrough: z.boolean().optional(),
+    variableValueJson: z.string().nullish(), writeValueJson: z.string().nullish(),
+  })).parse(row.controlTargets);
+  return targets.map(item => item.passThrough
+    ? { commandPointId: item.commandPointId, passThrough: true }
+    : {
+        commandPointId: item.commandPointId,
+        variableValue: storedJson(item.variableValueJson),
+        writeValue: storedJson(item.writeValueJson),
+      });
+}
 
 const MappingFieldSchema = z.object({
   southboundPointName: z.string().min(1),
@@ -47,6 +87,7 @@ export function createVariableAndTemplateToolDefinitions(deps: GatewayToolDeps):
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
       inputSchema: {
         target: targetSchema,
+        detail: configPageDetailSchema,
         id: z.number().int().positive().optional().describe('传入时读取详情；省略时列表查询'),
         logicalDeviceId: z.number().int().positive().optional(),
         keyword: z.string().optional(),
@@ -54,37 +95,25 @@ export function createVariableAndTemplateToolDefinitions(deps: GatewayToolDeps):
         page: z.number().int().min(1).default(1),
         pageSize: z.number().int().min(1).max(200).default(50),
       },
-      execute: ({ target, id, logicalDeviceId, keyword, isEnabled, page, pageSize }) =>
+      execute: ({ target, detail, id, logicalDeviceId, keyword, isEnabled, page, pageSize }) =>
         runGatewayRead(deps, target, (client) =>
           id
             ? client.getMemoryVariable(id)
             : client.memoryVariables({ logicalDeviceId, keyword, isEnabled, page, pageSize }),
-        ),
+        ).then(result => pageView(result, detail)),
     }),
 
     defineGatewayTool({
       name: 'gateway_save_memory_variable',
       title: '保存内存变量',
-      description: '创建或全量更新内存变量；更新时注意控制目标需全量传入以免被清空。',
+      description: '创建或更新内存变量。省略 controlTargets 保留原目标，传入数组整体替换，空数组清空。原值透传使用单个 passThrough 目标，HTTP 只写点可将 statePointId 设为 null，按厂家应答确认。',
       minScope: 'configure',
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
       inputSchema: {
         target: targetSchema,
         id: z.number().int().positive().optional().describe('传入时为修改，省略为新建'),
-        name: z.string().min(1),
         logicalDeviceId: z.number().int().positive(),
-        dataType: z
-          .enum(['boolean', 'int16', 'uint16', 'int32', 'uint32', 'int64', 'uint64', 'float', 'double', 'string'])
-          .default('double'),
-        updateMode: z.enum(['change', 'interval', 'intervalOrChange']).default('change'),
-        intervalMilliseconds: z.number().int().min(100).max(86_400_000).nullable().optional(),
-        expression: z.string().default(''),
-        isEnabled: z.boolean().default(true),
-        historyEnabled: z.boolean().default(false),
-        unit: z.string().nullable().optional(),
-        description: z.string().nullable().optional(),
-        statePointId: z.number().int().positive().nullable().optional(),
-        controlTargets: z.array(ControlTargetSchema).optional(),
+        ...variableFields,
         version: z.number().int().nonnegative().optional(),
       },
       execute: ({ target, id, version, ...body }, context) =>
@@ -95,20 +124,17 @@ export function createVariableAndTemplateToolDefinitions(deps: GatewayToolDeps):
           action: id ? 'update' : 'create',
           summary: `${id ? `更新内存变量 #${id}` : '新建内存变量'}（${body.name}）`,
           call: async (client) => {
-            const payload = {
-              ...body,
-              intervalMilliseconds: body.intervalMilliseconds ?? null,
-              unit: body.unit ?? null,
-              description: body.description ?? null,
-              statePointId: body.statePointId ?? null,
-              controlTargets: body.controlTargets ?? [],
+            const defaults = {
+              dataType: 'double', updateMode: 'change', expression: '', isEnabled: true, historyEnabled: false,
+              intervalMilliseconds: null, unit: null, description: null, statePointId: null, controlTargets: [],
             };
             if (!id) {
-              return client.createMemoryVariable(payload);
+              return client.createMemoryVariable({ ...defaults, ...body });
             }
-            const ver = await resolveVersion(version, () => client.getMemoryVariable(id));
+            const update = await prepareUpdate(id, version, body, Object.keys(defaults),
+              () => client.getMemoryVariable(id), variableField);
             // QtGateway 的更新内存变量接口把 version 放在查询串
-            return client.updateMemoryVariable(id, ver, payload);
+            return client.updateMemoryVariable(id, update.version, update.body);
           },
         }),
     }),
@@ -160,34 +186,35 @@ export function createVariableAndTemplateToolDefinitions(deps: GatewayToolDeps):
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
       inputSchema: {
         target: targetSchema,
+        detail: configPageDetailSchema,
         templateId: z.number().int().positive().optional(),
         keyword: z.string().optional(),
         page: z.number().int().min(1).default(1),
         pageSize: z.number().int().min(1).max(200).default(50),
       },
-      execute: ({ target, templateId, keyword, page, pageSize }) =>
+      execute: ({ target, detail, templateId, keyword, page, pageSize }) =>
         runGatewayRead(deps, target, (client) =>
           templateId ? client.getMappingTemplate(templateId) : client.mappingTemplates({ keyword, page, pageSize }),
-        ),
+        ).then(result => pageView(result, detail)),
     }),
 
     defineGatewayTool({
       name: 'gateway_save_mapping_template',
       title: '保存字段映射模板',
-      description: '原子创建或整体更新字段映射模板（含五类报文模板、字段与双向值映射）。',
+      description: '创建或更新字段映射模板。更新时省略 fields 保留字段和值映射，传入时整体替换，空数组表示清空。省略的报文模板保留原值。',
       minScope: 'configure',
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
       inputSchema: {
         target: targetSchema,
-        templateId: z.number().int().positive().optional().describe('传入时调用 PUT /definition 更新，省略调用 POST /definition 新建'),
+        templateId: z.number().int().positive().optional().describe('传入时更新，省略时新建'),
         name: z.string().min(1).describe('物模型名称（建议中文设备类型名）'),
         description: z.string().nullable().optional(),
-        dataTemplate: z.record(z.string(), z.unknown()).default({}),
-        controlTemplate: z.record(z.string(), z.unknown()).default({}),
-        controlResponseTemplate: z.record(z.string(), z.unknown()).default({}),
-        queryTemplate: z.record(z.string(), z.unknown()).default({}),
-        queryResponseTemplate: z.record(z.string(), z.unknown()).default({}),
-        fields: z.array(MappingFieldSchema).default([]),
+        dataTemplate: z.record(z.string(), z.unknown()).optional(),
+        controlTemplate: z.record(z.string(), z.unknown()).optional(),
+        controlResponseTemplate: z.record(z.string(), z.unknown()).optional(),
+        queryTemplate: z.record(z.string(), z.unknown()).optional(),
+        queryResponseTemplate: z.record(z.string(), z.unknown()).optional(),
+        fields: z.array(MappingFieldSchema).optional(),
         version: z.number().int().nonnegative().optional(),
       },
       execute: ({ target, templateId, version, ...body }, context) =>
@@ -196,17 +223,22 @@ export function createVariableAndTemplateToolDefinitions(deps: GatewayToolDeps):
           requiredScope: 'configure',
           toolName: 'gateway_save_mapping_template',
           action: templateId ? 'update' : 'create',
-          summary: `${templateId ? `更新字段映射模板 #${templateId}` : '新建字段映射模板'}（${body.name}，${body.fields.length} 个字段）`,
+          summary: `${templateId ? `更新字段映射模板 #${templateId}` : '新建字段映射模板'}（${body.name}）`,
           call: async (client) => {
-            const payload = {
-              ...body,
-              description: body.description ?? null,
+            const defaults = {
+              description: null, dataTemplate: {}, controlTemplate: {}, controlResponseTemplate: {},
+              queryTemplate: {}, queryResponseTemplate: {},
             };
             if (!templateId) {
-              return client.createMappingTemplateDefinition(payload);
+              return client.createMappingTemplateDefinition({ ...defaults, fields: [], ...body });
             }
-            const ver = await resolveVersion(version, () => client.getMappingTemplate(templateId));
-            return client.updateMappingTemplateDefinition(templateId, { ...payload, version: ver });
+            const update = await prepareUpdate(templateId, version, body, Object.keys(defaults),
+              () => client.getMappingTemplate(templateId),
+              (row, key) => key === 'description' ? row.description : storedJson(row[key + 'Json']));
+            const payload = { ...update.body, version: update.version };
+            return body.fields === undefined
+              ? client.updateMappingTemplate(templateId, payload)
+              : client.updateMappingTemplateDefinition(templateId, payload);
           },
         }),
     }),
