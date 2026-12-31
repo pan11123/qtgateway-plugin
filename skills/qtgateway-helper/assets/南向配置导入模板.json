@@ -9,18 +9,19 @@
       "retryDelayMilliseconds": 1000,
       "pluginId": "modbusTcp",
       "pluginConfiguration": {
-        "连接方式": null,
-        "地址基准": null,
-        "主机地址": null,
-        "TCP端口": null,
-        "监听地址": null,
-        "监听端口": null,
-        "指令间隔毫秒": null,
-        "连接超时毫秒": null,
-        "四字节字节序": null,
-        "八字节字节序": null,
-        "备用主机地址": null,
-        "备用TCP端口": null
+        "connectMode": null,
+        "addressBase": null,
+        "host": null,
+        "port": null,
+        "listenHost": null,
+        "listenPort": null,
+        "connectionMode": null,
+        "commandIntervalMilliseconds": null,
+        "connectionTimeoutMilliseconds": null,
+        "endian4": null,
+        "endian8": null,
+        "backupHost": null,
+        "backupPort": null
       },
       "devices": [
         {
@@ -28,6 +29,9 @@
           "collectionIntervalMilliseconds": 5000,
           "isEnabled": true,
           "description": null,
+          "configuration": {
+            "bitWriteMode": null
+          },
           "points": [
             {
               "name": "示例点位",
@@ -36,13 +40,13 @@
               "writeEnabled": false,
               "dataType": "Int16",
               "configuration": {
-                "从站地址": null,
-                "寄存器区域": null,
-                "地址": null,
-                "位索引": null,
-                "寄存器长度": null,
-                "符号编码": null,
-                "字节序": null
+                "slaveAddress": null,
+                "area": null,
+                "address": null,
+                "bitIndex": null,
+                "registerLength": null,
+                "signEncoding": null,
+                "byteOrder": null
               }
             }
           ]
@@ -57,21 +61,22 @@
       "retryDelayMilliseconds": 1000,
       "pluginId": "modbusRtu",
       "pluginConfiguration": {
-        "连接方式": null,
-        "地址基准": null,
-        "主机地址": null,
-        "TCP端口": null,
-        "串口名称": null,
-        "波特率": null,
-        "数据位": null,
-        "停止位": null,
-        "校验方式": null,
-        "指令间隔毫秒": null,
-        "连接超时毫秒": null,
-        "四字节字节序": null,
-        "八字节字节序": null,
-        "备用主机地址": null,
-        "备用TCP端口": null
+        "connectMode": null,
+        "addressBase": null,
+        "host": null,
+        "port": null,
+        "portName": null,
+        "baudRate": null,
+        "dataBits": null,
+        "stopBits": null,
+        "parity": null,
+        "connectionMode": null,
+        "commandIntervalMilliseconds": null,
+        "connectionTimeoutMilliseconds": null,
+        "endian4": null,
+        "endian8": null,
+        "backupHost": null,
+        "backupPort": null
       },
       "devices": [
         {
@@ -79,6 +84,9 @@
           "collectionIntervalMilliseconds": 5000,
           "isEnabled": true,
           "description": null,
+          "configuration": {
+            "bitWriteMode": null
+          },
           "points": [
             {
               "name": "示例点位",
@@ -87,13 +95,13 @@
               "writeEnabled": false,
               "dataType": "Int16",
               "configuration": {
-                "从站地址": null,
-                "寄存器区域": null,
-                "地址": null,
-                "位索引": null,
-                "寄存器长度": null,
-                "符号编码": null,
-                "字节序": null
+                "slaveAddress": null,
+                "area": null,
+                "address": null,
+                "bitIndex": null,
+                "registerLength": null,
+                "signEncoding": null,
+                "byteOrder": null
               }
             }
           ]
@@ -148,8 +156,8 @@
       "retryDelayMilliseconds": 1000,
       "pluginId": "bacnetIp",
       "pluginConfiguration": {
-        "本机网卡地址": null,
-        "本机UDP端口": null
+        "localAddress": null,
+        "localPort": null
       },
       "devices": [
         {
@@ -158,8 +166,8 @@
           "isEnabled": true,
           "description": null,
           "configuration": {
-            "设备实例号": null,
-            "固定地址": null
+            "deviceInstance": 1001,
+            "address": null
           },
           "points": [
             {
@@ -167,11 +175,11 @@
               "isEnabled": true,
               "readEnabled": true,
               "writeEnabled": false,
-              "dataType": "Int16",
+              "dataType": "Float",
               "configuration": {
-                "对象类型": null,
-                "对象实例号": null,
-                "写入优先级": null
+                "objectType": "AI",
+                "objectInstance": 1,
+                "writePriority": null
               }
             }
           ]
@@ -186,33 +194,33 @@
       "retryDelayMilliseconds": 1000,
       "pluginId": "mqttClient",
       "pluginConfiguration": {
-        "Broker地址": null,
-        "端口": null,
-        "客户端标识": null,
-        "用户名": null,
-        "密码": null,
-        "协议版本": null,
-        "Keep Alive秒数": null,
-        "连接超时秒数": null,
-        "自动重连": null,
-        "安全模式": null,
-        "重连间隔秒数": null,
-        "订阅QoS": null,
-        "上行解码脚本": null,
-        "下行编码脚本": null,
-        "控制确认方式": null,
-        "确认脚本": null
+        "host": null,
+        "port": null,
+        "clientId": null,
+        "username": null,
+        "password": null,
+        "protocolVersion": null,
+        "keepAliveSeconds": null,
+        "connectTimeoutSeconds": null,
+        "autoReconnect": null,
+        "securityMode": null,
+        "reconnectIntervalSeconds": null,
+        "subscribeQos": null,
+        "deviceIdField": null,
+        "decodeScript": null,
+        "encodeScript": null,
+        "confirmMode": null,
+        "confirmScript": null
       },
       "devices": [
         {
           "name": "示例设备",
-          "collectionIntervalMilliseconds": 5000,
           "isEnabled": true,
           "description": null,
           "configuration": {
-            "订阅主题": null,
-            "数据过期秒数": null,
-            "自定义参数": null
+            "topic": null,
+            "staleTimeoutSeconds": null,
+            "params": null
           },
           "points": [
             {
@@ -222,7 +230,43 @@
               "writeEnabled": false,
               "dataType": "Int16",
               "configuration": {
-                "JSON字段路径": null
+                "jsonPath": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "示例节点-HTTP Client",
+      "isEnabled": true,
+      "timeoutMilliseconds": 5000,
+      "retryCount": 3,
+      "retryDelayMilliseconds": 1000,
+      "collectionIntervalMilliseconds": 60000,
+      "pluginId": "httpClient",
+      "pluginConfiguration": {
+        "baseUrl": null,
+        "credentialsRef": null,
+        "script": null
+      },
+      "devices": [
+        {
+          "name": "示例设备",
+          "isEnabled": true,
+          "description": null,
+          "configuration": {
+            "externalId": "900001"
+          },
+          "points": [
+            {
+              "name": "示例点位",
+              "isEnabled": true,
+              "readEnabled": true,
+              "writeEnabled": false,
+              "dataType": "Double",
+              "configuration": {
+                "field": "roomTemp"
               }
             }
           ]
